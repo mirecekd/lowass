@@ -1,6 +1,6 @@
 # tests/test_transcript_window.py
-"""Transcript window logic (pure): lines, translation under the last final line, placement left of the hint card."""
-from lowass.transcript_logic import TranscriptLines
+"""Transcript window logic (pure): lines, translation under the last final line, the debug rows."""
+from lowass.transcript_logic import HEARD_ROWS, STATS_ROWS, DebugLines, TranscriptLines
 
 
 def test_partial_becomes_final_and_translation_hangs_under_it():
@@ -73,3 +73,28 @@ def test_closing_the_transcript_window_with_the_x_turns_translation_off(monkeypa
     assert calls == ["off"]
     window.close()  # the button path (translate switched off) must NOT call back, or the toggle would loop
     assert calls == ["off"]
+
+
+def test_debug_lines_show_the_stats_rows_then_the_last_heard_lines():
+    d = DebugLines()
+    assert d.rows() == []  # nothing arrives without [debug]: the area stays empty
+    d.show_stats("hot|Ja ok\nerr|STT failed\nplain text")
+    d.add_heard("first")
+    assert d.rows() == [("hot", "Ja ok"), ("err", "STT failed"), ("dim", "plain text"), ("heard", "~ first")]
+
+
+def test_debug_lines_keep_only_the_newest_heard_lines_and_the_first_stats_rows():
+    d = DebugLines()
+    for i in range(HEARD_ROWS + 2):
+        d.add_heard(f"h{i}")
+    d.show_stats("\n".join(f"ok|row {i}" for i in range(STATS_ROWS + 3)))
+    rows = d.rows()
+    assert [line for level, line in rows if level == "heard"] == [f"~ h{i}" for i in range(2, HEARD_ROWS + 2)]
+    assert len([1 for level, _ in rows if level == "ok"]) == STATS_ROWS
+
+
+def test_an_empty_stats_message_removes_the_stats_rows():
+    d = DebugLines()
+    d.show_stats("ok|x")
+    d.show_stats("")
+    assert d.rows() == []

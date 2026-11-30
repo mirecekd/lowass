@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .debug import parse_rows
 from .ui_parts import pick_line
+
+STATS_ROWS, HEARD_ROWS = 5, 3  # the most rows the debug area of the transcript window shows
 
 
 @dataclass
@@ -51,3 +54,22 @@ class TranscriptLines:
         self.entries.clear()
         self._open.clear()
         self._last_final.clear()
+
+
+@dataclass
+class DebugLines:
+    """What the debug area of the transcript window shows: the stats rows (level, text), then the last heard lines.
+    Both only arrive while `[debug]` is enabled; no rows = the area stays empty."""
+
+    stats: list[tuple[str, str]] = field(default_factory=list)
+    heard: list[str] = field(default_factory=list)
+
+    def show_stats(self, text: str) -> None:
+        self.stats = parse_rows(text)[:STATS_ROWS] if text.strip() else []
+
+    def add_heard(self, text: str) -> None:
+        self.heard.append(text)
+        del self.heard[:-HEARD_ROWS]
+
+    def rows(self) -> list[tuple[str, str]]:
+        return [*self.stats, *(("heard", f"~ {line}") for line in self.heard)]
