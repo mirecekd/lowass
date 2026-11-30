@@ -13,6 +13,8 @@ from .popup import HintCard
 from .popup_logic import Rect
 from .transcript_window import TranscriptWindow
 from .ui_callbacks import Callbacks
+from .ui_icon import apply as apply_icon
+from .ui_icon import set_app_id
 from .ui_parts import BACKGROUND
 from .ui_place import (
     check_placed,
@@ -34,7 +36,9 @@ class FloatingWindow:
                  shortcuts: list[dict] | None = None, translate_on: bool = False, transcript_open: bool = True,
                  hint_ttl: float = 25.0,
                  default_rule: tuple[str, str] = ("de-DE", "cs-CZ")):
+        set_app_id()
         self.root = tk.Tk()
+        apply_icon(self.root)
         self.q: queue.Queue[tuple[str, str]] = queue.Queue()
         self.cb = cb
         self.on_clear = cb.on_clear
