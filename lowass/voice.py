@@ -47,7 +47,7 @@ class Voice:
         if self.tap is not None:
             self.tap(stored, text)
         if self.translate_on and self.translator is not None and self.translator.needed(lang):
-            self._pool.submit(self._translate, speaker, text, lang, shown, stored)
+            self._pool.submit(self._translate, speaker, text, lang, shown)
 
     def _who(self, speaker: str, text: str) -> str | None:
         """Name of the Teams speaker who was lit while this sentence of the other side was said; None = keep the label."""
@@ -81,12 +81,11 @@ class Voice:
             self.post("status", "wake phrase heard: ask now")
         return True
 
-    def _translate(self, speaker: str, text: str, lang: str | None, shown: str = "", stored: str = "") -> None:
+    def _translate(self, speaker: str, text: str, lang: str | None, shown: str = "") -> None:
         out = self.translator.translate(text, lang) if lang else None  # the plain sentence is translated, never the name
         if out and self.translate_on and not self.paused():  # switched off while the request ran: show nothing
             # the line as shown in the caption (with the name) pins the translation to its line
             self.post("caption_tr", f"{speaker}\t{out}\t{shown or text}")
-            self.post("tr", f"{stored or speaker}: {out}")  # also into the scrolling log: the caption panel only holds a few lines
 
     def close(self) -> None:
         self._pool.shutdown(wait=False, cancel_futures=True)

@@ -118,7 +118,6 @@ def test_translation_is_made_from_the_plain_sentence_and_pins_the_named_line():
     lines.translate(speaker, out, source)
     assert [e.text for e in lines.entries] == [f"{NAMED}Anna Test: {SENTENCE}", "next sentence"]
     assert lines.entries[0].translation == out and not lines.entries[1].translation
-    assert s.kinds("tr") == [f"Anna Test: CZ[{SENTENCE}]"]
 
 
 def test_a_named_line_is_shown_without_the_other_label_and_a_plain_one_keeps_it():
