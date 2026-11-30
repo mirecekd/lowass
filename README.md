@@ -129,7 +129,7 @@ Debug is on by default while testing (`lowass.toml [debug]`): stats rows at the 
 
 `pip install -r requirements-dev.txt`, then `pytest`. Live check without audio: `python scripts/smoke_live.py "question"`.
 
-Version format `YYYYMMDD.X` (build day and the counter of that day); `python scripts/release.py` prints the next free one from the git tags.
+Version format `YYYYMMDD.X` (build day and the counter of that day). Every push to `main` runs the tests; when they pass, CI writes the next free version into `lowass/__init__.py` (commit `chore: release <v>`), tags it and creates a GitHub Release. Run `git pull` to get the new version into the window title; `python scripts/release.py` prints the next free one.
 
 ## ☕ Support
 

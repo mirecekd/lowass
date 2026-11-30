@@ -1,0 +1,53 @@
+name: Release
+
+# Runs on pushes to main only. The bump commit is pushed with GITHUB_TOKEN,
+# which does not start workflows, and the tag has no trigger here either,
+# so this cannot loop.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Bump the version in lowass/__init__.py
+        id: version
+        run: |
+          git fetch --tags --force
+          version="$(python3 scripts/release.py --write)"
+          git config user.name "Miroslav Dvorak"
+          git config user.email "mirecekd@gmail.com"
+          git commit -am "chore: release ${version}"
+          git push origin main
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Create the tag and the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          SHA: ${{ steps.version.outputs.sha }}
+        run: |
+          gh release create "$VERSION" \
+            --target "$SHA" \
+            --title "$VERSION" \
+            --generate-notes
