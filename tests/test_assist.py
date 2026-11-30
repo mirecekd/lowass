@@ -246,20 +246,35 @@ def test_clear_and_a_project_switch_also_empty_the_caption_panel_and_the_transcr
     assert ("caption_clear", "") in posts and ("facts_reset", "") in posts and ("hint_clear", "") in posts
 
 
-def test_the_caption_clear_message_empties_both_the_panel_and_the_transcript_window() -> None:
+def test_the_caption_clear_message_empties_the_transcript_window() -> None:
     from types import SimpleNamespace
 
     from lowass.transcript_logic import TranscriptLines
     from lowass.ui_poll import make_handlers
 
-    lines, panel = TranscriptLines(), SimpleNamespace(cleared=0)
+    lines = TranscriptLines()
     lines.update("Pro", "final", "Der Server ist weg")
     lines.translate("Pro", "Server je pryc", "Der Server ist weg")
-    win = SimpleNamespace(
-        captions=SimpleNamespace(clear=lambda: setattr(panel, "cleared", panel.cleared + 1), update=lambda t: None,
-                                 translation=lambda t: None, show=lambda t: None),
-        transcript=SimpleNamespace(clear=lines.clear, caption=lambda t: None, translation=lambda t: None),
-        stats=SimpleNamespace(show=lambda t: None), private=None, translate=None, card=None,
-        facts=SimpleNamespace(show_sheet=lambda t: None))
+    win = SimpleNamespace(transcript=SimpleNamespace(clear=lines.clear, caption=lambda t: None, translation=lambda t: None,
+                                                     stats=lambda t: None, heard=lambda t: None, set_translate=lambda on: None),
+                          private=None, card=None, facts=SimpleNamespace(show_sheet=lambda t: None))
     make_handlers(win)["caption_clear"]("")
-    assert lines.entries == [] and panel.cleared == 1
+    assert lines.entries == []
+
+
+def test_stats_heard_and_translate_messages_go_to_the_transcript_window() -> None:
+    from types import SimpleNamespace
+
+    from lowass.ui_poll import make_handlers
+
+    seen: list[tuple[str, str]] = []
+    transcript = SimpleNamespace(
+        stats=lambda t: seen.append(("stats", t)), heard=lambda t: seen.append(("heard", t)),
+        set_translate=lambda on: seen.append(("translate", str(on))), caption=print, translation=print, clear=print)
+    win = SimpleNamespace(transcript=transcript, private=None, card=None, facts=SimpleNamespace(show_sheet=print))
+    handlers = make_handlers(win)
+    handlers["stats"]("ok|x")
+    handlers["heard"]("hallo")
+    handlers["translate"]("1")
+    handlers["translate"]("0")
+    assert seen == [("stats", "ok|x"), ("heard", "hallo"), ("translate", "True"), ("translate", "False")]

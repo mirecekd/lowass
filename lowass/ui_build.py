@@ -22,5 +22,6 @@ def build_window(cfg: Any, app: Any, auto: bool, models: list[str], model: str, 
         on_rule=lambda f, t: app.lang.set_translation(f, t))
     return FloatingWindow(cfg.section("ui"), cb, auto, models, model, projects, project, languages=list(tc.get("languages", [])),
                           shortcuts=cfg.shortcuts(), hint_ttl=float(cfg.section("hint").get("card_sec", 25)),
+                          transcript_open=bool(cfg.section("ui").get("transcript_open", True)),
                           translate_on=bool(tr.get("on_start", False) and tr.get("enabled", True)),
                           default_rule=(str(tr.get("from_default", "de-DE")), str(tr.get("to_default", "cs-CZ"))))

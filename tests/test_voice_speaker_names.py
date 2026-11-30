@@ -5,7 +5,7 @@ import time
 from lowass import config
 from lowass.speaker_names import SpeakerTimeline
 from lowass.transcript_logic import TranscriptLines
-from lowass.ui_parts import NAMED, Captions, parse_caption, parse_translation
+from lowass.ui_parts import NAMED, parse_caption, parse_translation, shown_line
 from lowass.voice import Voice, build_voice
 
 CFG = config.load(config.ROOT, "lowass.toml.sample")
@@ -121,11 +121,11 @@ def test_translation_is_made_from_the_plain_sentence_and_pins_the_named_line():
 
 
 def test_a_named_line_is_shown_without_the_other_label_and_a_plain_one_keeps_it():
-    caps = Captions()
+    lines = TranscriptLines()
     v, s, _, _ = make(timeline(*lit("Anna Test", 2.5, 2.0)))
     v.final(OTHER, SENTENCE, "cs-CZ")
-    caps.update(*parse_caption(s.kinds("caption")[-1]))
+    lines.update(*parse_caption(s.kinds("caption")[-1]))
     v2, s2, _, _ = make(timeline())
     v2.final(OTHER, SENTENCE, "cs-CZ")
-    caps.update(*parse_caption(s2.kinds("caption")[-1]))
-    assert [text for _, text in caps.rows()] == [f"Anna Test: {SENTENCE}", f"{OTHER}: {SENTENCE}"]
+    lines.update(*parse_caption(s2.kinds("caption")[-1]))
+    assert [shown_line(e.speaker, e.text) for e in lines.entries] == [f"Anna Test: {SENTENCE}", f"{OTHER}: {SENTENCE}"]

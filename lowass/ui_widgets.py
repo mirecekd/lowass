@@ -7,27 +7,19 @@ from collections.abc import Callable
 from tkinter import font as tkfont
 from typing import Any
 
-from .debug import parse_rows
 from .tooltip import attach
 from .ui_parts import (
     BACKGROUND,
     FACTS_COLOR,
-    FINAL_COLOR,
-    PARTIAL_COLOR,
     PRIVATE_COLOR,
     TRANSLATION_COLOR,
-    Captions,
     flow_rows,
-    parse_caption,
-    parse_translation,
 )
 from .verdict import color_lines
 
-STATS_COLORS = {"hot": "#b5f2a0", "ok": "#6a9955", "dim": "#7a7a7a", "err": "#f48771"}
-LOG_COLORS = {"you": "#9cdcfe", "bot": "#d4d4d4", "auto": "#dcdcaa", "err": "#f48771", "heard": "#808080",
-              "red": "#ff5c5c", "blue": "#4fc1ff", "green": "#7ed07e", "info": "#c586c0", "opinion": "#ffd75f",
-              "tr": "#4fc1ff"}
-LOG_PREFIX = {"you": "> ", "auto": "[auto] ", "err": "[!] ", "heard": "~ ", "tr": "-> "}
+LOG_COLORS = {"you": "#9cdcfe", "bot": "#d4d4d4", "auto": "#dcdcaa", "err": "#f48771",
+              "red": "#ff5c5c", "blue": "#4fc1ff", "green": "#7ed07e", "info": "#c586c0", "opinion": "#ffd75f"}
+LOG_PREFIX = {"you": "> ", "auto": "[auto] ", "err": "[!] "}
 
 
 def append_log(log: tk.Text, tag: str, text: str, verdict_pat: Any, verdict_colors: dict[str, str]) -> None:
@@ -37,65 +29,9 @@ def append_log(log: tk.Text, tag: str, text: str, verdict_pat: Any, verdict_colo
     log.configure(state="normal")
     for i, (line, line_tag) in enumerate(lines):
         log.insert("end", (prefix if i == 0 else "") + line + "\n", line_tag)
-    log.insert("end", "\n") if tag != "tr" else None  # translations follow each other without gaps
+    log.insert("end", "\n")
     log.configure(state="disabled")
     log.see("end")
-
-
-class CaptionView:
-    """Read-only text area that shows Captions.rows()."""
-
-    def __init__(self, parent: tk.Misc, font: tuple[str, int], lines: int):
-        self.captions = Captions(lines)
-        self.text = tk.Text(parent, height=lines, wrap="word", state="disabled", bg=BACKGROUND, relief="flat",
-                            font=font, borderwidth=0, highlightthickness=0, cursor="arrow")
-        for tag, color in (("partial", PARTIAL_COLOR), ("final", FINAL_COLOR), ("translation", TRANSLATION_COLOR)):
-            self.text.tag_configure(tag, foreground=color)
-        self.text.pack(fill="x", padx=6, pady=(2, 0))
-
-    def show(self) -> None:
-        self.text.configure(state="normal")
-        self.text.delete("1.0", "end")
-        for tag, line in self.captions.rows():
-            self.text.insert("end", line + "\n", tag)
-        self.text.configure(state="disabled")
-
-    def update(self, text: str) -> None:
-        speaker, state, line = parse_caption(text)
-        if speaker:
-            self.captions.update(speaker, state, line)
-            self.show()
-
-    def translation(self, text: str) -> None:
-        speaker, line, source = parse_translation(text)
-        if speaker:
-            self.captions.translation(speaker, line, source)
-            self.show()
-
-    def clear(self) -> None:
-        self.captions.clear()
-        self.show()
-
-
-class StatsPanel:
-    """Debug panel: one coloured row per stage (Ja, Pro, STT, Ag + an error row), packed only while it has text."""
-
-    def __init__(self, parent: tk.Misc, font_size: int, width_px: int):
-        self.frame = tk.Frame(parent, bg=BACKGROUND)
-        self.frame.pack(fill="x", padx=6)
-        self.rows = [tk.Label(self.frame, anchor="w", justify="left", bg=BACKGROUND, wraplength=width_px - 20,
-                              font=("Consolas", max(8, font_size - 1))) for _ in range(5)]
-
-    def show(self, text: str) -> None:
-        rows = parse_rows(text)[:len(self.rows)]
-        for i, label in enumerate(self.rows):
-            if i < len(rows):
-                level, line = rows[i]
-                label.configure(text=line, fg=STATS_COLORS.get(level, "#7a7a7a"))
-                if not label.winfo_manager():  # winfo_ismapped is False before the window is shown
-                    label.pack(fill="x")
-            elif label.winfo_manager():
-                label.pack_forget()
 
 
 class ShortcutBar:
@@ -130,7 +66,7 @@ class ShortcutBar:
 
 
 class ToggleButton:
-    """Toolbar toggle: looks like its neighbours when OFF, coloured with white text when ON (Private red, Translate blue)."""
+    """Toolbar toggle: looks like its neighbours when OFF, coloured with white text when ON (Private red, Transcript blue)."""
 
     def __init__(self, parent: tk.Misc, text: str, font: tuple[str, int], color: str,
                  on_change: Callable[[bool], None], on: bool = False):
@@ -160,10 +96,12 @@ def private_button(parent: tk.Misc, font: tuple[str, int], on_private: Callable[
     return toggle
 
 
-def translate_button(parent: tk.Misc, font: tuple[str, int], on_translate: Callable[[bool], None],
-                     on: bool = False) -> ToggleButton:
-    """Blue while on: foreign speech is translated, otherwise it is only transcribed."""
-    return ToggleButton(parent, "Translate", font, TRANSLATION_COLOR, on_translate, on)
+def transcript_button(parent: tk.Misc, font: tuple[str, int], on_transcript: Callable[[bool], None]) -> ToggleButton:
+    """Blue while the transcript window is open; the X of that window turns it off."""
+    toggle = ToggleButton(parent, "Transcript", font, TRANSLATION_COLOR, on_transcript)
+    attach(toggle.button, "Blue = the transcript window is open (both sides, translations, the Translate switch). Click to "
+                          "show or hide it; the X of the window hides it too.")
+    return toggle
 
 
 def facts_button(parent: tk.Misc, font: tuple[str, int], on_facts: Callable[[bool], None]) -> ToggleButton:

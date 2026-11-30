@@ -24,20 +24,15 @@ from .ui_place import (
 )
 from .ui_poll import make_handlers
 from .ui_toolbar import build_toolbar
-from .ui_widgets import (
-    LOG_COLORS,
-    CaptionView,
-    ShortcutBar,
-    StatsPanel,
-    append_log,
-)
+from .ui_widgets import LOG_COLORS, ShortcutBar, append_log
 from .verdict import compile_verdicts
 
 
 class FloatingWindow:
     def __init__(self, cfg: dict, cb: Callbacks, auto: bool, models: list[str], model: str,
                  projects: dict[str, str] | None = None, project: str = "", *, languages: list[str] | None = None,
-                 shortcuts: list[dict] | None = None, translate_on: bool = False, hint_ttl: float = 25.0,
+                 shortcuts: list[dict] | None = None, translate_on: bool = False, transcript_open: bool = True,
+                 hint_ttl: float = 25.0,
                  default_rule: tuple[str, str] = ("de-DE", "cs-CZ")):
         self.root = tk.Tk()
         self.q: queue.Queue[tuple[str, str]] = queue.Queue()
@@ -45,7 +40,7 @@ class FloatingWindow:
         self.on_clear = cb.on_clear
         on_toggle_auto, on_model, on_project, on_shortcut, on_private = (
             cb.on_toggle_auto, cb.on_model, cb.on_project, cb.on_shortcut, cb.on_private)
-        on_translate, on_copy = cb.on_translate, cb.on_copy
+        on_copy = cb.on_copy
         # set by bind(): the window is built before the code that does the work
         self.on_submit: Callable[[str], None] = lambda _t: None
         self.on_check: Callable[[], None] = lambda: None
@@ -64,20 +59,16 @@ class FloatingWindow:
 
         tb = build_toolbar(
             r, font, auto=auto, models=models, model=model, projects=dict(projects or {}), project=project,
-            translate_on=translate_on, languages=list(languages or []), on_clear=self._clear_all, on_screen=self._screen,
-            on_auto=on_toggle_auto, on_model=on_model, on_private=on_private, on_translate=self._translate_toggled,
+            languages=list(languages or []), on_clear=self._clear_all, on_screen=self._screen,
+            on_auto=on_toggle_auto, on_model=on_model, on_private=on_private, on_transcript=self._transcript_toggled,
             on_facts=self._facts_toggled, on_project=lambda name: on_project(self._key_of(name)),
             on_language=cb.on_language)
-        self.private, self.translate, self.facts_btn = tb.private, tb.translate, tb.facts
+        self.private, self.transcript_btn, self.facts_btn = tb.private, tb.transcript, tb.facts
         self.auto_var, self.model_var, self.project_var = tb.auto_var, tb.model_var, tb.project_var
         self._project_keys = dict(projects or {})
 
         self.status = tk.Label(r, text="starting...", anchor="w", bg=BACKGROUND, fg="#8a8a8a", font=font)
         self.status.pack(fill="x", padx=6, pady=(4, 0))
-
-        # live captions (read-only), then the debug panel
-        self.captions = CaptionView(r, font, cfg.get("caption_lines", 4))
-        self.stats = StatsPanel(r, cfg["font_size"], cfg["width"])
 
         self.log = scrolledtext.ScrolledText(r, wrap="word", state="disabled", bg="#252526", fg="#d4d4d4",
                                              insertbackground="#d4d4d4", font=font, relief="flat")
@@ -91,12 +82,12 @@ class FloatingWindow:
         self.entry.bind("<Return>", self._submit)
         self.card = HintCard(r, self._geometry, on_copy or self._copy, ttl_sec=hint_ttl,
                              on_inline=lambda t: self._append("auto", t), area=self._area)
-        self._on_translate = on_translate
-        self.transcript = TranscriptWindow(r, lambda: side_slots(r)[0], font, self._transcript_closed,
-                                           list(languages or []), cb.on_rule)
+        self.transcript = TranscriptWindow(r, lambda: side_slots(r)[0], font, lambda: self.transcript_btn.set(False),
+                                           list(languages or []), cb.on_rule, cb.on_translate, translate_on)
         self.facts = FactsWindow(r, lambda: side_slots(r)[1], font, self.facts_btn.set)
-        if translate_on:
-            self.show_transcript(True)
+        if transcript_open:
+            self.transcript_btn.set(True)
+            self.transcript.open()
         r.after(100, self._poll)
 
     def _facts_toggled(self, on: bool) -> None:
@@ -105,17 +96,7 @@ class FloatingWindow:
         else:
             self.facts.close()
 
-    def _transcript_closed(self) -> None:
-        """The user closed the transcript window with the X: the button goes off and translation stops."""
-        self.translate.set(False)
-        self._on_translate(False)
-
-    def _translate_toggled(self, on: bool) -> None:
-        self.show_transcript(on)
-        self._on_translate(on)
-
-    def show_transcript(self, on: bool) -> None:
-        """Translate on = the transcript window opens (left of the hint card); off = it closes."""
+    def _transcript_toggled(self, on: bool) -> None:
         if on:
             self.transcript.open()
         else:
@@ -139,7 +120,7 @@ class FloatingWindow:
         self.on_submit, self.on_check, self.on_screen = on_submit, on_check, on_screen
 
     def post(self, kind: str, text: str) -> None:
-        """kind: you bot auto err status stats heard project raise screen unhide private caption* hint*"""
+        """kind: you bot auto err status stats heard project raise screen unhide private translate caption* hint*"""
         self.q.put((kind, text))
 
     def _screen(self) -> None:

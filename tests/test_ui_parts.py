@@ -1,5 +1,5 @@
 # tests/test_ui_parts.py
-from lowass.ui_parts import Captions, flow_rows, parse_caption, parse_translation
+from lowass.ui_parts import flow_rows, parse_caption, parse_translation
 
 
 def _width(label: str, char_px: int = 7) -> int:
@@ -45,62 +45,3 @@ def test_parse_translation():
     assert parse_translation("Bob\tahoj") == ("Bob", "ahoj", "")  # the old two-field form still works
     for bad in ("", "Bob", "\ttext"):
         assert parse_translation(bad) == ("", "", "")
-
-
-def test_partial_replaces_partial():
-    c = Captions()
-    c.update("Bob", "partial", "he")
-    c.update("Bob", "partial", "hello")
-    assert c.rows() == [("partial", "Bob: hello")]
-
-
-def test_final_closes_the_line():
-    c = Captions()
-    c.update("Bob", "partial", "hello")
-    c.update("Bob", "final", "hello there")
-    c.update("Bob", "partial", "next")
-    assert c.rows() == [("final", "Bob: hello there"), ("partial", "Bob: next")]
-
-
-def test_two_speakers_interleave():
-    c = Captions()
-    c.update("Bob", "partial", "one")
-    c.update("Ann", "partial", "two")
-    c.update("Bob", "partial", "one more")
-    c.update("Ann", "final", "two done")
-    assert c.rows() == [("partial", "Bob: one more"), ("final", "Ann: two done")]
-
-
-def test_translation_attaches_to_the_last_final_line_of_that_speaker():
-    c = Captions(max_lines=10)
-    c.update("Bob", "final", "first")
-    c.update("Ann", "final", "other")
-    c.update("Bob", "final", "second")
-    c.translation("Bob", "druhy")
-    assert c.rows() == [("final", "Bob: first"), ("final", "Ann: other"), ("final", "Bob: second"),
-                        ("translation", "-> druhy")]
-
-
-def test_translation_without_final_line_is_ignored():
-    c = Captions()
-    c.update("Bob", "partial", "hello")
-    c.translation("Bob", "ahoj")
-    assert c.rows() == [("partial", "Bob: hello")]
-
-
-def test_rows_limited_to_max_lines_and_translation_counts():
-    c = Captions(max_lines=3)
-    for n in range(4):
-        c.update("Bob", "final", f"line {n}")
-    c.translation("Bob", "radek 3")
-    assert c.rows() == [("final", "Bob: line 2"), ("final", "Bob: line 3"), ("translation", "-> radek 3")]
-
-
-def test_clear():
-    c = Captions()
-    c.update("Bob", "final", "hello")
-    c.update("Ann", "partial", "hi")
-    c.clear()
-    assert c.rows() == []
-    c.translation("Bob", "ahoj")
-    assert c.rows() == []

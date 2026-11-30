@@ -178,7 +178,9 @@ verdict_green = ["CONFIRMED", "POTVRZENO"]
 verdict_info = ["INFO"]
 verdict_opinion = ["OPINION", "NAZOR", "NÁZOR"]
 verdict_blue = []
-caption_lines = 4             # lines of the live captions (partial = grey, final = white, translation = blue)
+# true = the transcript window (both sides, translations, the Translate switch) opens when the app starts; false = only the
+# Transcript button opens it.
+transcript_open = true
 # true = at the start of every NEW meeting (the app starts, or you press Play after Close meeting) a window asks which project
 # is starting (one button per project); closing it without a choice keeps Private on. Only with 2 or more projects.
 ask_project = true

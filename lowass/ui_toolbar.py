@@ -1,6 +1,6 @@
 # lowass/ui_toolbar.py
 """The two toolbar rows of the floating window.
-Row 1: Close meeting, Screen, auto, model, language.   Row 2: Private, Translate, Facts, project."""
+Row 1: Close meeting, Screen, auto, model, language.   Row 2: Private, Transcript, Facts, project."""
 from __future__ import annotations
 
 import tkinter as tk
@@ -12,7 +12,7 @@ from typing import Literal
 from .languages import DEFAULT
 from .tooltip import attach
 from .ui_parts import BACKGROUND
-from .ui_widgets import ToggleButton, facts_button, private_button, translate_button
+from .ui_widgets import ToggleButton, facts_button, private_button, transcript_button
 
 Font = tuple[str, int]
 MODEL_WIDTH, LANG_WIDTH, PROJECT_WIDTH = 14, 8, 14  # characters; the model and project boxes also grow with the window
@@ -21,7 +21,7 @@ MODEL_WIDTH, LANG_WIDTH, PROJECT_WIDTH = 14, 8, 14  # characters; the model and 
 @dataclass
 class Toolbar:
     private: ToggleButton
-    translate: ToggleButton
+    transcript: ToggleButton
     facts: ToggleButton
     auto_var: tk.BooleanVar
     model_var: tk.StringVar
@@ -38,9 +38,9 @@ def _combo(parent: tk.Misc, var: tk.StringVar, values: list[str], font: Font, wi
 
 
 def build_toolbar(root: tk.Misc, font: Font, *, auto: bool, models: list[str], model: str, projects: dict[str, str],
-                  project: str, translate_on: bool, languages: list[str], on_clear: Callable[[], None],
+                  project: str, languages: list[str], on_clear: Callable[[], None],
                   on_screen: Callable[[], None], on_auto: Callable[[bool], None], on_model: Callable[[str], None],
-                  on_private: Callable[[bool], None], on_translate: Callable[[bool], None],
+                  on_private: Callable[[bool], None], on_transcript: Callable[[bool], None],
                   on_facts: Callable[[bool], None], on_project: Callable[[str], None],
                   on_language: Callable[[str], None]) -> Toolbar:
     """`on_project` gets the chosen project NAME; `on_language` the chosen code or 'default'. No dropdown is built for an
@@ -63,9 +63,9 @@ def build_toolbar(root: tk.Misc, font: Font, *, auto: bool, models: list[str], m
     second = tk.Frame(root, bg=BACKGROUND)
     second.pack(fill="x", padx=6, pady=(4, 0))
     private = private_button(second, font, on_private)
-    translate = translate_button(second, font, on_translate, translate_on)
+    transcript = transcript_button(second, font, on_transcript)
     facts = facts_button(second, font, on_facts)
     project_var = tk.StringVar(value=projects.get(project, project))
     if projects:
         _combo(second, project_var, list(projects.values()), font, PROJECT_WIDTH, on_project, grow=True)
-    return Toolbar(private, translate, facts, auto_var, model_var, project_var, lang_var)
+    return Toolbar(private, transcript, facts, auto_var, model_var, project_var, lang_var)
