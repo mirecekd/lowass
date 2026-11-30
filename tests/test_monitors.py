@@ -99,7 +99,14 @@ def test_two_windows_stack_right_next_to_the_main_window():
     top, bottom = column_slots(main, Rect(0, 0, 1920, 1032))
     assert top.x == bottom.x == 1440 - GAP - 420 and top.w == bottom.w == 420  # touching the main window, no gap for the card
     assert top.y == 0 and bottom.y == top.h + GAP and bottom.y + bottom.h == 1032  # together exactly the area
-    assert top.h > bottom.h and abs(top.h - 0.6 * (1032 - GAP)) <= 1  # the transcript on top gets 60% of the height
+    assert abs(top.h - bottom.h) <= 1  # both windows are equally high
+
+
+def test_the_window_frame_is_taken_off_both_client_heights_so_the_outer_windows_do_not_overlap():
+    area = Rect(0, 0, 1920, 1032)
+    top, bottom = column_slots(Rect(1440, 60, 460, 760), area, frame=39)
+    assert top.y + top.h + 39 + GAP <= bottom.y  # the outer top window ends above the bottom one
+    assert bottom.y + bottom.h + 39 <= area.y + area.h  # and the outer bottom one ends at the taskbar
 
 
 def test_stacked_windows_follow_the_main_window_to_the_second_monitor():

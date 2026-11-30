@@ -76,5 +76,7 @@ def check_placed(root: Any) -> None:
 
 
 def side_slots(root: Any) -> tuple[Rect, Rect]:
-    """(top, bottom): the transcript and the facts window, one above the other (the transcript gets 60% of the monitor's height)."""
-    return column_slots(main_geometry(root), work_area(root))
+    """(top, bottom): the transcript and the facts window, one above the other, equally high (the real frame is measured)."""
+    root.update_idletasks()
+    frame = frame_height(root.winfo_rooty() - root.winfo_y(), root.winfo_rootx() - root.winfo_x())
+    return column_slots(main_geometry(root), work_area(root), frame=frame)

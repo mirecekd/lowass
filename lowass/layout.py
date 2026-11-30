@@ -51,11 +51,14 @@ def full_client_height(area: Rect, frame: int) -> int:
     return max(200, area.h - frame)
 
 
-def column_slots(main: Rect, area: Rect, width: int = COLUMN_W, gap: int = GAP) -> tuple[Rect, Rect]:
-    """Two windows ABOVE each other, right NEXT to the main window (its left side), the top one (the transcript) gets 60% of the area's height:
-    (top, bottom). The hint card is short-lived and lies over them while it is shown, so no room is kept free for it.
-    When there is no room left of the main window they sit at the left edge of the area."""
+def column_slots(main: Rect, area: Rect, width: int = COLUMN_W, gap: int = GAP, frame: int = 0) -> tuple[Rect, Rect]:
+    """Two equally high windows ABOVE each other, right NEXT to the main window (its left side): (top, bottom) = the
+    transcript and the facts window. `frame` = what Windows adds around the client area (title bar + border): Tk sizes the
+    CLIENT, so it is taken off, else the outer windows overlap and the lower one hangs below the taskbar. The hint card is
+    short-lived and lies over them, so no room is kept for it. With no room left of the main window they sit at the left edge."""
     w = min(width, area.w)
     x = min(max(main.x - gap - w, area.x), area.x + area.w - w)
-    top_h = (area.h - gap) * 3 // 5
-    return Rect(x, area.y, w, top_h), Rect(x, area.y + top_h + gap, w, area.h - top_h - gap)
+    top_outer = (area.h - gap) // 2
+    bottom_y = area.y + top_outer + gap
+    return (Rect(x, area.y, w, max(100, top_outer - frame)),
+            Rect(x, bottom_y, w, max(100, area.y + area.h - bottom_y - frame)))
