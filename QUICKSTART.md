@@ -114,7 +114,7 @@ run.bat
 ```
 
 1. Right after the start the window prints `Listening. me: <your microphone> | other: <your headphones> [Loopback]`. If the names are wrong, set the right DEFAULT devices in the Windows Sound settings and restart.
-2. A green line under the status shows live numbers (debug is on). Speak: `Ja rms ...` should go above the threshold and `STT ok` should grow. Grey `~ Ja: ...` lines show what was heard.
+2. Coloured rows at the bottom of the transcript window show live numbers (debug is on). Speak: `Ja rms ...` should go above the threshold and `STT ok` should grow. Grey `~ Ja: ...` lines there show what was heard.
 3. Play a YouTube video or join a call: the `Prot...` numbers move and `~ Protistrana: ...` lines appear.
 4. After a pause of about 4 seconds the assistant reacts only if it finds something worth saying.
 
@@ -128,7 +128,7 @@ run.bat
 | Start paused, then start listening                | `[private].start_on = true` in `lowass.toml`: LOWASS starts with Private on (red, nothing heard, AWS sign-in waits); press `Private` (now the Play button) or `Ctrl+Alt+P` to start listening |
 | Ask the assistant by voice                        | say `Tose Samo` / `Samo Seto` / `Samo Tose` + the question                                                                |
 | Freeze everything for a private moment            | `Private` button or `Ctrl+Alt+P` (red = nothing new is heard; what was running finishes)                                  |
-| Foreign speech in Czech                           | `Translate` button (blue = on): the transcript window opens next to the main window; its FROM and TO dropdowns say what is translated (default German into Czech, `en-US` to `cs-CZ` for English); off = only transcribed |
+| Foreign speech in Czech                           | `Translate` checkbox at the top of the transcript window (it opens with the app; the `Transcript` button opens it again after the X): its FROM and TO dropdowns say what is translated (default German into Czech, `en-US` to `cs-CZ` for English); off = only transcribed |
 | Short sentences in another language come out as nonsense | the dropdown next to the model: pick the language that is spoken (it moves to the front for the next sentence); back to `default` when the talk changes |
 | Screenshot of the Teams window (primary monitor)  | `Screen` or `Ctrl+Alt+S`                                                                                                  |
 | Where the window is                               | on the monitor with the HIGHEST number, as high as the monitor (`[ui].monitor`, `[ui].height = "full"` in `lowass.toml`)                                    |
