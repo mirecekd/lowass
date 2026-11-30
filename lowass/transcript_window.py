@@ -1,6 +1,6 @@
 # lowass/transcript_window.py
 """A second small window with the running transcript and the translations; opened by the Transcript button.
-It also holds the Translate switch and (with [debug]) the stats rows and the heard lines."""
+It also holds the Translate switch and (with [debug]) the stats rows and heard lines."""
 from __future__ import annotations
 
 import sys
@@ -27,8 +27,7 @@ from .ui_parts import (
 
 
 class TranscriptWindow:
-    """Never takes the keyboard focus (same trick as the hint card); can be dragged; the X only hides it (the Transcript
-    button opens it again) and never changes the translation."""
+    """Never takes the keyboard focus; the X only hides it (the Transcript button opens it again), translation goes on."""
 
     def __init__(self, root: tk.Tk, slot: Callable[[], Rect], font: tuple[str, int],
                  on_closed: Callable[[], None] = lambda: None, languages: list[str] | None = None,
@@ -63,7 +62,7 @@ class TranscriptWindow:
             self._window.withdraw()
 
     def _user_close(self) -> None:
-        """The X of the window: hide it AND tell the owner (the Transcript button turns off); translation goes on."""
+        """The X: hide it AND tell the owner (the Transcript button turns off); translation goes on."""
         self.close()
         self._on_closed()
 
@@ -156,7 +155,9 @@ class TranscriptWindow:
         if self._text is None or not self.is_open():
             return
         text = self._text
-        at_end = text.yview()[1] >= 0.999  # keep the scroll position when the user scrolled up to read
+        text.update_idletasks()  # else yview is stale
+        first, last = text.yview()
+        at_end = last >= 0.999  # scrolled up to read: keep that place
         text.configure(state="normal")
         text.delete("1.0", "end")
         for entry in self._lines.entries:
@@ -164,5 +165,5 @@ class TranscriptWindow:
             if entry.translation:
                 text.insert("end", f"-> {entry.translation}\n", "translation")
         text.configure(state="disabled")
-        if at_end:
-            text.see("end")
+        text.update_idletasks()  # lay the new text out first, else the end is only estimated
+        text.yview_moveto(1.0 if at_end else first)  # delete + insert reset the view to the top
