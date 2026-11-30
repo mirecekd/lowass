@@ -1,5 +1,5 @@
 # lowass/transcript_window.py
-"""A second small window with the running transcript and the translations; opened by the Transcript button.
+"""The transcript window: running transcript and translations, opened by the Transcript button.
 It also holds the Translate switch and (with [debug]) the stats rows and heard lines."""
 from __future__ import annotations
 
@@ -157,7 +157,7 @@ class TranscriptWindow:
         text = self._text
         text.update_idletasks()  # else yview is stale
         first, last = text.yview()
-        at_end = last >= 0.999  # scrolled up to read: keep that place
+        at_end = last >= 0.999  # scrolled up: keep the place
         text.configure(state="normal")
         text.delete("1.0", "end")
         for entry in self._lines.entries:
@@ -165,5 +165,5 @@ class TranscriptWindow:
             if entry.translation:
                 text.insert("end", f"-> {entry.translation}\n", "translation")
         text.configure(state="disabled")
-        text.update_idletasks()  # lay the new text out first, else the end is only estimated
-        text.yview_moveto(1.0 if at_end else first)  # delete + insert reset the view to the top
+        text.update_idletasks()  # lay the text out first
+        text.yview_moveto(1.0 if at_end else first)  # delete + insert reset the view
