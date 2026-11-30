@@ -114,7 +114,7 @@ run.bat
 ```
 
 1. Right after the start the window prints `Listening. me: <your microphone> | other: <your headphones> [Loopback]`. If the names are wrong, set the right DEFAULT devices in the Windows Sound settings and restart.
-2. Coloured rows at the bottom of the transcript window show live numbers (debug is on). Speak: `Ja rms ...` should go above the threshold and `STT ok` should grow. Grey `~ Ja: ...` lines there show what was heard.
+2. Coloured rows at the bottom of the transcript window show live numbers (debug is on). Speak: the `Ja` row (`level / threshold`) should go above the threshold and `STT ok` should grow. Grey `~ Ja: ...` lines there show what was heard.
 3. Play a YouTube video or join a call: the `Prot...` numbers move and `~ Protistrana: ...` lines appear.
 4. After a pause of about 4 seconds the assistant reacts only if it finds something worth saying.
 

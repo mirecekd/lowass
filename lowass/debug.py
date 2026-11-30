@@ -139,18 +139,18 @@ class Stats:
         with self._lock:
             for label, thr in self.thr.items():
                 peak = self.peak[label]
-                text = (f"{label[:3]:<3} {level_bar(peak, thr)} rms {peak:.4f}/{thr:.4f}  chunks {self.chunks[label]}"
-                        f"  seg {self.segs[label]}  drop {self.dropped[label]}")
+                text = (f"{label[:3]:<3} {level_bar(peak, thr)} {peak:.4f}/{thr:.4f} ch{self.chunks[label]} "
+                        f"s{self.segs[label]} d{self.dropped[label]}")  # one short line: it must not wrap in the window
                 out.append(("hot" if peak > thr else "dim", text))
                 self.peak[label] = 0.0
             s, a = self.stt, self.agent
             stt_bad = self._recent_err() and (s["err"] > 0 or s["rate"] > 0)
             out.append(("err" if stt_bad else ("ok" if s["ok"] else "dim"),
-                        f"STT ok {s['ok']}  empty {s['empty']}  filtered {s['filtered']}  429 {s['rate']}  err {s['err']}"))
+                        f"STT ok {s['ok']} empty {s['empty']} filt {s['filtered']} 429 {s['rate']} err {s['err']}"))
             out.append(("err" if a["err"] and self._recent_err() else ("ok" if a["answer"] else "dim"),
-                        f"Ag  quiet {a['quiet']}  answer {a['answer']}  err {a['err']}  new words {new_words}"))
+                        f"Ag  quiet {a['quiet']} answer {a['answer']} err {a['err']} words {new_words}"))
             if self._recent_err():
-                out.append(("err", "last err: " + self._last_err[:90]))
+                out.append(("err", "last err: " + self._last_err[:40]))
         return out
 
     def line(self) -> str:

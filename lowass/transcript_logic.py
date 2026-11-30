@@ -7,7 +7,8 @@ from dataclasses import dataclass, field
 from .debug import parse_rows
 from .ui_parts import pick_line
 
-STATS_ROWS, HEARD_ROWS = 5, 3  # the most rows the debug area of the transcript window shows
+STATS_ROWS, HEARD_ROWS = 5, 2  # the most rows the debug area of the transcript window shows
+HEARD_CHARS = 50  # a heard line is cut to this: one row each, the strip must not grow and eat the transcript
 
 
 @dataclass
@@ -68,7 +69,7 @@ class DebugLines:
         self.stats = parse_rows(text)[:STATS_ROWS] if text.strip() else []
 
     def add_heard(self, text: str) -> None:
-        self.heard.append(text)
+        self.heard.append(text if len(text) <= HEARD_CHARS else text[:HEARD_CHARS - 3] + "...")
         del self.heard[:-HEARD_ROWS]
 
     def rows(self) -> list[tuple[str, str]]:

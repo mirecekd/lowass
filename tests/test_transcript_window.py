@@ -98,3 +98,9 @@ def test_an_empty_stats_message_removes_the_stats_rows():
     d.show_stats("ok|x")
     d.show_stats("")
     assert d.rows() == []
+
+
+def test_a_heard_line_is_cut_to_one_short_row():
+    d = DebugLines()
+    d.add_heard("x" * 200)
+    assert len(d.heard[0]) <= 50 and d.heard[0].endswith("...")

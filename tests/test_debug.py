@@ -20,8 +20,8 @@ def test_stats_line_counts_and_resets_peak():
     s.stt_result("err", "boom")
     s.agent_result("quiet")
     line = s.line()
-    assert "rms 0.0300/0.0025" in line and "seg 1  drop 1" in line and "err 1" in line and "last err: boom" in line
-    assert "rms 0.0000" in s.line()  # per-interval peak resets
+    assert "0.0300/0.0025" in line and "s1 d1" in line and "err 1" in line and "last err: boom" in line
+    assert "0.0000/0.0025" in s.line()  # per-interval peak resets
     assert s.maxpeak["Ja"] == 0.03
 
 
@@ -34,7 +34,7 @@ def test_rows_are_one_per_stage_with_levels():
     rows = s.rows("7")
     assert [t.split()[0] for _lvl, t in rows] == ["Ja", "Pro", "STT", "Ag"]
     assert [lvl for lvl, _t in rows] == ["hot", "dim", "dim", "dim"]
-    assert "new words 7" in rows[3][1]
+    assert "words 7" in rows[3][1]
     s.stt_result("ok")
     s.stt_result("err", "boom")
     rows = s.rows()
