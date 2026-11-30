@@ -76,5 +76,5 @@ def check_placed(root: Any) -> None:
 
 
 def side_slots(root: Any) -> tuple[Rect, Rect]:
-    """(top, bottom): the transcript and the facts window, one above the other, each half of the monitor's height."""
+    """(top, bottom): the transcript and the facts window, one above the other (the transcript gets 60% of the monitor's height)."""
     return column_slots(main_geometry(root), work_area(root))
