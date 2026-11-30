@@ -11,9 +11,7 @@ from .facts_logic import OpenOnce, sheet_rows
 from .layout import geometry_string
 from .popup import _disable_activation
 from .popup_logic import Rect
-from .ui_parts import BACKGROUND, FINAL_COLOR
-
-HEADING_COLOR = "#e7ac80"
+from .ui_parts import BACKGROUND, FINAL_COLOR, HEADING_COLOR, SURFACE
 
 
 class FactsWindow:
@@ -73,7 +71,7 @@ class FactsWindow:
         window.attributes("-topmost", True)
         window.configure(bg=BACKGROUND)
         window.protocol("WM_DELETE_WINDOW", self.close)
-        text = scrolledtext.ScrolledText(window, wrap="word", state="disabled", bg="#252526", fg=FINAL_COLOR, font=self._font,
+        text = scrolledtext.ScrolledText(window, wrap="word", state="disabled", bg=SURFACE, fg=FINAL_COLOR, font=self._font,
                                          relief="flat", borderwidth=0, highlightthickness=0)
         text.pack(fill="both", expand=True, padx=4, pady=4)
         text.tag_configure("heading", foreground=HEADING_COLOR, font=(self._font[0], self._font[1], "bold"), spacing1=6)

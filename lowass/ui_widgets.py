@@ -7,18 +7,20 @@ from collections.abc import Callable
 from tkinter import font as tkfont
 from typing import Any
 
+from .theme import NIGHT
 from .tooltip import attach
 from .ui_parts import (
     BACKGROUND,
     FACTS_COLOR,
+    ON_FILL,
     PRIVATE_COLOR,
     TRANSLATION_COLOR,
     flow_rows,
 )
 from .verdict import color_lines
 
-LOG_COLORS = {"you": "#9cdcfe", "bot": "#d4d4d4", "auto": "#dcdcaa", "err": "#f48771",
-              "red": "#ff5c5c", "blue": "#4fc1ff", "green": "#7ed07e", "info": "#c586c0", "opinion": "#ffd75f"}
+LOG_COLORS = {"you": NIGHT["you"], "bot": NIGHT["text"], "auto": NIGHT["auto"], "err": NIGHT["err"], "red": NIGHT["red"],
+              "blue": NIGHT["blue"], "green": NIGHT["green"], "info": NIGHT["violet"], "opinion": NIGHT["yellow"]}
 LOG_PREFIX = {"you": "> ", "auto": "[auto] ", "err": "[!] "}
 
 
@@ -81,7 +83,7 @@ class ToggleButton:
 
     def set(self, on: bool) -> None:
         self.on = on
-        lit = {"bg": self.color, "fg": "#ffffff", "activebackground": self.color, "activeforeground": "#ffffff"}
+        lit = {"bg": self.color, "fg": ON_FILL, "activebackground": self.color, "activeforeground": ON_FILL}
         self.button.configure(**(lit if on else self._default))
 
     def _click(self) -> None:

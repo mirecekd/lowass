@@ -8,10 +8,11 @@ import tkinter as tk
 from .monitors import area_for, tk_screen
 from .popup import _disable_activation
 from .popup_logic import Rect
+from .theme import NIGHT
 
 DELAY_MS = 350
 WRAP_PX = 380
-BG, FG = "#ffffe1", "#000000"
+BG, FG = NIGHT["tip_bg"], NIGHT["tip_fg"]
 
 
 def tip_position(wx: int, wy: int, ww: int, wh: int, tw: int, th: int, area: Rect, gap: int = 6) -> tuple[int, int]:

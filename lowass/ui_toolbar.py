@@ -11,7 +11,7 @@ from typing import Literal
 
 from .languages import DEFAULT
 from .tooltip import attach
-from .ui_parts import BACKGROUND
+from .ui_parts import BACKGROUND, TEXT_COLOR
 from .ui_widgets import ToggleButton, facts_button, private_button, transcript_button
 
 Font = tuple[str, int]
@@ -53,7 +53,7 @@ def build_toolbar(root: tk.Misc, font: Font, *, auto: bool, models: list[str], m
                   "The status line says when it is done. Press Private to listen again.")
     tk.Button(first, text="Screen", command=on_screen, font=font).pack(side="left", padx=4)
     auto_var = tk.BooleanVar(value=auto)
-    tk.Checkbutton(first, text="auto", variable=auto_var, command=lambda: on_auto(auto_var.get()), bg=BACKGROUND, fg="#d4d4d4",
+    tk.Checkbutton(first, text="auto", variable=auto_var, command=lambda: on_auto(auto_var.get()), bg=BACKGROUND, fg=TEXT_COLOR,
                    selectcolor=BACKGROUND, activebackground=BACKGROUND, font=font).pack(side="left")
     model_var, lang_var = tk.StringVar(value=model), tk.StringVar(value=DEFAULT)
     if languages:  # packed FIRST on the right: it keeps its width, the model box then takes all the room that is left

@@ -8,10 +8,9 @@ import tkinter as tk
 from collections.abc import Callable
 
 from lowass.popup_logic import CardQueue, Rect, place_card, slide_positions
+from lowass.theme import NIGHT
 
-BG = "#1e1e1e"
-FG = "#e6e6e6"
-ACCENT = "#4fc1ff"
+BG, FG, ACCENT = NIGHT["bg"], NIGHT["final"], NIGHT["blue"]
 BAR_HEIGHT = 3
 SLIDE_STEP_MS = 15
 PAD = 12

@@ -2,10 +2,15 @@
 """Pure helpers of the floating window (no tkinter, tested offline): button wrapping, caption state and parsing."""
 from __future__ import annotations
 
-PARTIAL_COLOR, FINAL_COLOR, TRANSLATION_COLOR = "#8a8a8a", "#e6e6e6", "#4fc1ff"
-PRIVATE_COLOR, BACKGROUND = "#c0392b", "#1e1e1e"
-FACTS_COLOR = "#b87333"  # copper, like the headings of the facts window
-DEBUG_COLORS = {"hot": "#b5f2a0", "ok": "#6a9955", "dim": "#7a7a7a", "err": "#f48771", "heard": "#808080"}  # debug rows
+from .theme import NIGHT
+
+# The widgets are built with the NIGHT palette; a day window is that tree recoloured (see theme.py and ui_theme.py).
+PARTIAL_COLOR, FINAL_COLOR, TRANSLATION_COLOR = NIGHT["muted"], NIGHT["final"], NIGHT["blue"]
+PRIVATE_COLOR, BACKGROUND, SURFACE = NIGHT["private"], NIGHT["bg"], NIGHT["surface"]
+TEXT_COLOR, ENTRY_BG, ENTRY_FG, ON_FILL = NIGHT["text"], NIGHT["entry_bg"], NIGHT["entry_fg"], NIGHT["on_fill"]
+FACTS_COLOR = NIGHT["facts"]  # copper, like the headings of the facts window
+HEADING_COLOR = NIGHT["heading"]
+DEBUG_COLORS = {k: NIGHT[k] for k in ("hot", "ok", "dim", "err", "heard")}  # debug rows
 NAMED = "\x1e"  # first character of a caption text that already starts with a Teams speaker name: no "Protistrana: " label
 
 

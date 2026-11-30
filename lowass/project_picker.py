@@ -6,7 +6,7 @@ import tkinter as tk
 from collections.abc import Callable
 from typing import Any
 
-from .ui_parts import BACKGROUND
+from .ui_parts import BACKGROUND, TEXT_COLOR
 from .ui_place import main_geometry
 
 TITLE = "Which project is starting?"
@@ -29,7 +29,7 @@ class ProjectPicker:
         top.configure(bg=BACKGROUND)
         top.attributes("-topmost", True)
         top.resizable(False, False)
-        tk.Label(top, text=TITLE, bg=BACKGROUND, fg="#d4d4d4", font=FONT).pack(padx=16, pady=(14, 8))
+        tk.Label(top, text=TITLE, bg=BACKGROUND, fg=TEXT_COLOR, font=FONT).pack(padx=16, pady=(14, 8))
         for key, name in projects.items():
             mark = key == current
             tk.Button(top, text=f"{name}  (current)" if mark else name, font=(FONT[0], FONT[1], "bold" if mark else "normal"),

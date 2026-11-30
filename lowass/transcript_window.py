@@ -19,6 +19,7 @@ from .ui_parts import (
     DEBUG_COLORS,
     FINAL_COLOR,
     PARTIAL_COLOR,
+    SURFACE,
     TRANSLATION_COLOR,
     parse_caption,
     parse_translation,
@@ -104,7 +105,7 @@ class TranscriptWindow:
         window.protocol("WM_DELETE_WINDOW", self._user_close)  # the X = hide + the Transcript button off
         self._rule_bar(window)
         self._debug_area(window)
-        text = scrolledtext.ScrolledText(window, wrap="word", state="disabled", bg="#252526", fg=FINAL_COLOR,
+        text = scrolledtext.ScrolledText(window, wrap="word", state="disabled", bg=SURFACE, fg=FINAL_COLOR,
                                          font=self._font, relief="flat", borderwidth=0, highlightthickness=0)
         text.pack(fill="both", expand=True, padx=4, pady=4)
         for tag, color in (("partial", PARTIAL_COLOR), ("final", FINAL_COLOR), ("translation", TRANSLATION_COLOR)):

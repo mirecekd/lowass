@@ -81,3 +81,24 @@ def test_windows_setting_missing_or_broken_is_night(monkeypatch):
     assert theme.detect_windows_mode() == "night"
     monkeypatch.setitem(sys.modules, "winreg", None)  # import fails (not Windows)
     assert theme.detect_windows_mode() == "night"
+
+
+def test_no_hex_literal_outside_theme_py():
+    """Every colour of the windows comes from theme.py, so the night -> day table is complete."""
+    from pathlib import Path
+
+    for path in Path(theme.__file__).parent.glob("*.py"):
+        if path.name != "theme.py":
+            assert not re.search(r"#[0-9a-fA-F]{6}\b", path.read_text(encoding="utf-8")), path.name
+
+
+def test_every_colour_constant_of_the_windows_is_in_the_table():
+    from lowass import popup, tooltip, ui_parts, ui_widgets
+
+    table = theme.value_map("night", "day")
+    used = [getattr(ui_parts, n) for n in ("PARTIAL_COLOR", "FINAL_COLOR", "TRANSLATION_COLOR", "PRIVATE_COLOR", "BACKGROUND",
+                                           "SURFACE", "TEXT_COLOR", "ENTRY_BG", "ENTRY_FG", "ON_FILL", "FACTS_COLOR",
+                                           "HEADING_COLOR")]
+    used += [popup.BG, popup.FG, popup.ACCENT, tooltip.BG, tooltip.FG]
+    used += list(ui_parts.DEBUG_COLORS.values()) + list(ui_widgets.LOG_COLORS.values())
+    assert [c for c in used if c not in table] == []

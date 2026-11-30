@@ -15,7 +15,7 @@ from .transcript_window import TranscriptWindow
 from .ui_callbacks import Callbacks
 from .ui_icon import apply as apply_icon
 from .ui_icon import set_app_id
-from .ui_parts import BACKGROUND
+from .ui_parts import BACKGROUND, ENTRY_BG, ENTRY_FG, PARTIAL_COLOR, SURFACE, TEXT_COLOR
 from .ui_place import (
     check_placed,
     fit_full_height,
@@ -71,17 +71,17 @@ class FloatingWindow:
         self.auto_var, self.model_var, self.project_var = tb.auto_var, tb.model_var, tb.project_var
         self._project_keys = dict(projects or {})
 
-        self.status = tk.Label(r, text="starting...", anchor="w", bg=BACKGROUND, fg="#8a8a8a", font=font)
+        self.status = tk.Label(r, text="starting...", anchor="w", bg=BACKGROUND, fg=PARTIAL_COLOR, font=font)
         self.status.pack(fill="x", padx=6, pady=(4, 0))
 
-        self.log = scrolledtext.ScrolledText(r, wrap="word", state="disabled", bg="#252526", fg="#d4d4d4",
-                                             insertbackground="#d4d4d4", font=font, relief="flat")
+        self.log = scrolledtext.ScrolledText(r, wrap="word", state="disabled", bg=SURFACE, fg=TEXT_COLOR,
+                                             insertbackground=TEXT_COLOR, font=font, relief="flat")
         self.log.pack(fill="both", expand=True, padx=6, pady=6)
         for tag, color in LOG_COLORS.items():
             self.log.tag_configure(tag, foreground=color)
 
         ShortcutBar(r, shortcuts or [], font, on_shortcut)
-        self.entry = tk.Entry(r, bg="#3c3c3c", fg="#ffffff", insertbackground="#ffffff", font=font, relief="flat")
+        self.entry = tk.Entry(r, bg=ENTRY_BG, fg=ENTRY_FG, insertbackground=ENTRY_FG, font=font, relief="flat")
         self.entry.pack(fill="x", padx=6, pady=(0, 6), ipady=4)
         self.entry.bind("<Return>", self._submit)
         self.card = HintCard(r, self._geometry, on_copy or self._copy, ttl_sec=hint_ttl,
