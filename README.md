@@ -49,6 +49,8 @@ Short version below; the step-by-step guide with checks and troubleshooting is i
 
 `run-silent.bat` starts it without a console window. `python -m lowass --no-audio` starts only the window and chat.
 
+Desktop icon: `.venv\Scripts\python scripts\make_shortcut.py` puts a `LOWASS` shortcut with the icon (`assets/lowass.ico`) on the desktop; it starts the app without a console window (everything goes to `lowass.log`). Run `run.bat` once first, it creates `.venv`. `scripts/make_icon.py` draws the icon again.
+
 ## 🧭 Use
 
 - Auto mode: after a pause in the conversation the assistant reviews what was said and posts findings only when it has something (CONFIRMED / FALSE / UNVERIFIED / INFO, in Czech POTVRZENO / NEPRAVDA / NEOVERENO / INFO).
