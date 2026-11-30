@@ -20,8 +20,8 @@ DAY = {
     "bg": "#f6efe6", "surface": "#fffaf3", "text": "#2a2f2e", "final": "#252a29", "muted": "#6b6f6c",
     "blue": "#1f6fb0", "private": "#c0392b", "red": "#b3261e", "green": "#2e7d32", "violet": "#8a3f9b",
     "yellow": "#9a6a00", "you": "#0e7490", "auto": "#7a6f1c", "err": "#c2410c",
-    "hot": "#3f7d20", "ok": "#4d7a3a", "dim": "#858a86", "heard": "#7b807c",
-    "heading": "#b8743d", "facts": "#a35f2a", "entry_bg": "#fffefc", "entry_fg": "#2b302f", "on_fill": "#ffffff",
+    "hot": "#3f7d20", "ok": "#4d7a3a", "dim": "#6f746f", "heard": "#686d69",
+    "heading": "#9c5f2b", "facts": "#a35f2a", "entry_bg": "#fffefc", "entry_fg": "#2b302f", "on_fill": "#ffffff",
     "tip_bg": "#fff3dc", "tip_fg": "#1a1a1a",
 }
 PALETTES = {"night": NIGHT, "day": DAY}
@@ -53,6 +53,14 @@ def color(role: str) -> str:
 def shown(night_hex: str) -> str:
     """A night colour as it looks in the current mode (colours not in the palette stay as they are)."""
     return value_map("night", _mode).get(night_hex.lower(), night_hex)
+
+
+def start_mode(saved: object, configured: object = "auto") -> str:
+    """The mode at start: the choice saved by the toolbar button, else `[ui].theme`, else ('auto') the Windows setting."""
+    for choice in (saved, configured):
+        if choice in PALETTES:
+            return str(choice)
+    return detect_windows_mode()
 
 
 def detect_windows_mode() -> str:

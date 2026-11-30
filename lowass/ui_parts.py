@@ -2,7 +2,7 @@
 """Pure helpers of the floating window (no tkinter, tested offline): button wrapping, caption state and parsing."""
 from __future__ import annotations
 
-from .theme import NIGHT
+from .theme import NIGHT, shown
 
 # The widgets are built with the NIGHT palette; a day window is that tree recoloured (see theme.py and ui_theme.py).
 PARTIAL_COLOR, FINAL_COLOR, TRANSLATION_COLOR = NIGHT["muted"], NIGHT["final"], NIGHT["blue"]
@@ -11,6 +11,13 @@ TEXT_COLOR, ENTRY_BG, ENTRY_FG, ON_FILL = NIGHT["text"], NIGHT["entry_bg"], NIGH
 FACTS_COLOR = NIGHT["facts"]  # copper, like the headings of the facts window
 HEADING_COLOR = NIGHT["heading"]
 DEBUG_COLORS = {k: NIGHT[k] for k in ("hot", "ok", "dim", "err", "heard")}  # debug rows
+
+
+def debug_color(level: str) -> str:
+    """The colour of a debug row in the current day/night mode."""
+    return shown(DEBUG_COLORS.get(level, DEBUG_COLORS["dim"]))
+
+
 NAMED = "\x1e"  # first character of a caption text that already starts with a Teams speaker name: no "Protistrana: " label
 
 

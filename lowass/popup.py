@@ -8,6 +8,7 @@ import tkinter as tk
 from collections.abc import Callable
 
 from lowass.popup_logic import CardQueue, Rect, place_card, slide_positions
+from lowass.recolour import themed
 from lowass.theme import NIGHT
 
 BG, FG, ACCENT = NIGHT["bg"], NIGHT["final"], NIGHT["blue"]
@@ -128,6 +129,7 @@ class HintCard:
         self._bar.pack(side="bottom", fill="x")
         for widget in (window, self._header, self._body, self._badge, self._bar):
             widget.bind("<Button-1>", self._on_click)
+        themed(window)
         _disable_activation(window)
         self._window = window
         return window

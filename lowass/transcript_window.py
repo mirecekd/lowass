@@ -6,21 +6,22 @@ from __future__ import annotations
 import sys
 import tkinter as tk
 from collections.abc import Callable
-from tkinter import scrolledtext, ttk
+from tkinter import scrolledtext
 
-from .languages import DEFAULT, translate_from_choices, translate_to_choices
-from .layout import COLUMN_W, geometry_string
+from .languages import DEFAULT
+from .layout import geometry_string
 from .popup import _disable_activation
 from .popup_logic import Rect
-from .tooltip import attach
-from .transcript_logic import HEARD_ROWS, STATS_ROWS, DebugLines, TranscriptLines
+from .recolour import themed
+from .transcript_bars import debug_area, rule_bar
+from .transcript_logic import DebugLines, TranscriptLines
 from .ui_parts import (
     BACKGROUND,
-    DEBUG_COLORS,
     FINAL_COLOR,
     PARTIAL_COLOR,
     SURFACE,
     TRANSLATION_COLOR,
+    debug_color,
     parse_caption,
     parse_translation,
     shown_line,
@@ -103,53 +104,25 @@ class TranscriptWindow:
         window.attributes("-topmost", True)
         window.configure(bg=BACKGROUND)
         window.protocol("WM_DELETE_WINDOW", self._user_close)  # the X = hide + the Transcript button off
-        self._rule_bar(window)
-        self._debug_area(window)
+        rule_bar(window, self._font, self._translate, self._languages, self._from, self._to, self._on_translate, self._on_rule)
+        self._debug_labels = debug_area(window, self._font)
         text = scrolledtext.ScrolledText(window, wrap="word", state="disabled", bg=SURFACE, fg=FINAL_COLOR,
                                          font=self._font, relief="flat", borderwidth=0, highlightthickness=0)
         text.pack(fill="both", expand=True, padx=4, pady=4)
         for tag, color in (("partial", PARTIAL_COLOR), ("final", FINAL_COLOR), ("translation", TRANSLATION_COLOR)):
             text.tag_configure(tag, foreground=color)
         self._window, self._text = window, text
+        themed(window)
         if sys.platform == "win32":
             _disable_activation(window)
         return window
-
-    def _rule_bar(self, window: tk.Toplevel) -> None:
-        """Translate switch, then FROM -> TO: what is translated. 'default' = the configured pair (de-DE to cs-CZ); FROM also
-        offers 'any'."""
-        bar = tk.Frame(window, bg=BACKGROUND)
-        bar.pack(fill="x", padx=4, pady=(4, 0))
-        switch = tk.Checkbutton(bar, text="Translate", variable=self._translate, bg=BACKGROUND, fg=TRANSLATION_COLOR,
-                                selectcolor=BACKGROUND, activebackground=BACKGROUND, activeforeground=TRANSLATION_COLOR,
-                                font=self._font, command=lambda: self._on_translate(self._translate.get()))
-        switch.pack(side="left", padx=(0, 8))
-        attach(switch, "Foreign speech is translated (blue lines under the sentence) while this is ticked; otherwise it is "
-                       "only transcribed.")
-        if not self._languages:
-            return
-        tk.Label(bar, text="FROM", bg=BACKGROUND, fg=FINAL_COLOR, font=self._font).pack(side="left")
-        for var, values in ((self._from, translate_from_choices(self._languages, "x")), (self._to, translate_to_choices(self._languages))):
-            box = ttk.Combobox(bar, textvariable=var, values=values, state="readonly", font=self._font, width=9)
-            box.pack(side="left", padx=(4, 8))
-            box.bind("<<ComboboxSelected>>", lambda _e: self._on_rule(self._from.get(), self._to.get()))
-            if var is self._from:
-                tk.Label(bar, text="TO", bg=BACKGROUND, fg=FINAL_COLOR, font=self._font).pack(side="left")
-
-    def _debug_area(self, window: tk.Toplevel) -> None:
-        """Bottom strip with the stats rows and the heard lines; a row is packed only while it has text."""
-        frame = tk.Frame(window, bg=BACKGROUND)
-        frame.pack(side="bottom", fill="x", padx=4)
-        small = ("Consolas", max(8, self._font[1] - 1))
-        self._debug_labels = [tk.Label(frame, anchor="w", justify="left", bg=BACKGROUND, wraplength=COLUMN_W - 20, font=small)
-                              for _ in range(STATS_ROWS + HEARD_ROWS)]
 
     def _render_debug(self) -> None:
         rows = self._debug.rows()
         for label in self._debug_labels:
             label.pack_forget()  # packed again in order: the rows move when the stats row count changes
         for label, (level, line) in zip(self._debug_labels, rows, strict=False):
-            label.configure(text=line, fg=DEBUG_COLORS.get(level, DEBUG_COLORS["dim"]))
+            label.configure(text=line, fg=debug_color(level))
             label.pack(fill="x")
 
     def _render(self) -> None:

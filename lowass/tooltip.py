@@ -8,6 +8,7 @@ import tkinter as tk
 from .monitors import area_for, tk_screen
 from .popup import _disable_activation
 from .popup_logic import Rect
+from .recolour import themed
 from .theme import NIGHT
 
 DELAY_MS = 350
@@ -61,6 +62,7 @@ class Tooltip:
         window.attributes("-topmost", True)
         tk.Label(window, text=self._text, justify="left", wraplength=WRAP_PX, bg=BG, fg=FG, relief="solid", borderwidth=1,
                  padx=6, pady=4, font=("Segoe UI", 9)).pack()
+        themed(window)
         window.update_idletasks()
         wx, wy, ww, wh = w.winfo_rootx(), w.winfo_rooty(), w.winfo_width(), w.winfo_height()
         area = area_for(Rect(wx, wy, ww, wh), tk_screen(w))  # the monitor the button is on

@@ -7,7 +7,7 @@ from collections.abc import Callable
 from tkinter import font as tkfont
 from typing import Any
 
-from .theme import NIGHT
+from .theme import NIGHT, shown
 from .tooltip import attach
 from .ui_parts import (
     BACKGROUND,
@@ -83,7 +83,8 @@ class ToggleButton:
 
     def set(self, on: bool) -> None:
         self.on = on
-        lit = {"bg": self.color, "fg": ON_FILL, "activebackground": self.color, "activeforeground": ON_FILL}
+        color = shown(self.color)  # the colour in the current day/night mode
+        lit = {"bg": color, "fg": ON_FILL, "activebackground": color, "activeforeground": ON_FILL}
         self.button.configure(**(lit if on else self._default))
 
     def _click(self) -> None:

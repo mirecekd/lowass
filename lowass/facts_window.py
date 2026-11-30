@@ -11,6 +11,7 @@ from .facts_logic import OpenOnce, sheet_rows
 from .layout import geometry_string
 from .popup import _disable_activation
 from .popup_logic import Rect
+from .recolour import themed
 from .ui_parts import BACKGROUND, FINAL_COLOR, HEADING_COLOR, SURFACE
 
 
@@ -77,6 +78,7 @@ class FactsWindow:
         text.tag_configure("heading", foreground=HEADING_COLOR, font=(self._font[0], self._font[1], "bold"), spacing1=6)
         text.tag_configure("line", foreground=FINAL_COLOR)
         self._window, self._text = window, text
+        themed(window)
         if sys.platform == "win32":
             _disable_activation(window)
         return window

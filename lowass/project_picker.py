@@ -6,6 +6,7 @@ import tkinter as tk
 from collections.abc import Callable
 from typing import Any
 
+from .recolour import themed
 from .ui_parts import BACKGROUND, TEXT_COLOR
 from .ui_place import main_geometry
 
@@ -35,6 +36,7 @@ class ProjectPicker:
             tk.Button(top, text=f"{name}  (current)" if mark else name, font=(FONT[0], FONT[1], "bold" if mark else "normal"),
                       width=28, pady=8, command=lambda k=key: self._done(lambda: on_choice(k))).pack(padx=16, pady=4)
         tk.Frame(top, height=10, bg=BACKGROUND).pack()
+        themed(top)
         top.protocol("WM_DELETE_WINDOW", lambda: self._done(on_cancel))
         top.bind("<Escape>", lambda _e: self._done(on_cancel))
         self._centre(top)

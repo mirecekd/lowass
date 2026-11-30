@@ -103,18 +103,29 @@ def test_themed_gives_a_new_window_the_current_mode(mode, expected):
 
 class FakeStyle:
     def __init__(self):
-        self.base = {"fieldbackground": "white", "foreground": "black", "background": "grey", "arrowcolor": "black",
+        self.base = {"fieldbackground": "white", "foreground": "black", "background": "grey", "arrowcolor": "",
                      "selectbackground": "blue"}
         self.configured, self.mapped = [], []
 
-    def lookup(self, _style, option, _state):
+    def lookup(self, _style, option, _state=None):
         return self.base[option]
 
     def configure(self, name, **kw):
         self.configured.append((name, kw))
 
-    def map(self, name, **kw):
+    def map(self, name, query_opt=None, **kw):
+        if query_opt is not None:
+            return [("disabled", "grey")]
         self.mapped.append((name, kw))
+        return None
+
+
+def test_ttk_night_at_start_touches_nothing():
+    from lowass.recolour import apply_ttk
+
+    style = FakeStyle()
+    apply_ttk(style, "night", {})
+    assert style.configured == [] and style.mapped == []
 
 
 def test_ttk_style_gets_the_day_palette_and_night_restores_the_theme_values():
@@ -127,5 +138,7 @@ def test_ttk_style_gets_the_day_palette_and_night_restores_the_theme_values():
                                                  "selectbackground": D["heading"]})
     assert style.mapped[0][1]["fieldbackground"] == [("readonly", D["surface"])]
     apply_ttk(style, "night", original)
-    assert style.configured[-1][0] == "TScrollbar" and style.configured[-1][1] == style.base
-    assert style.mapped[-2][1]["foreground"] == [("readonly", "black")]
+    assert style.configured[-1][0] == "TScrollbar"
+    assert style.configured[-1][1] == {"fieldbackground": "white", "foreground": "black", "background": "grey",
+                                       "selectbackground": "blue"}  # the empty arrowcolor is not written back
+    assert style.mapped[-1][1] == {"fieldbackground": [("disabled", "grey")], "foreground": [("disabled", "grey")]}

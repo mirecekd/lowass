@@ -56,16 +56,23 @@ def themed(window: Any) -> None:
 
 TTK_OPTIONS = {"fieldbackground": "surface", "foreground": "text", "background": "bg", "arrowcolor": "text",
                "selectbackground": "heading"}
+TTK_MAPPED = ("fieldbackground", "foreground")  # the readonly dropdown colours come from the style MAP, not the plain value
 TTK_STYLES = ("TCombobox", "TScrollbar")
 
 
-def apply_ttk(style: Any, new_mode: str, original: dict[str, dict[str, str]]) -> None:
-    """The ttk widgets (the dropdowns) do not follow the tk options: day gets the palette through the style, night puts back
-    what the theme had before (remembered in `original`, filled on the first call), so night looks like it always did."""
+def apply_ttk(style: Any, new_mode: str, original: dict[str, tuple[dict[str, str], dict[str, Any]]]) -> None:
+    """The ttk widgets (the dropdowns) do not follow the tk options: day sets the palette on the style. Night puts back what
+    the theme had (values and state maps, remembered in `original` when the style is first changed to day); before that
+    night is the theme's own look and nothing is touched."""
     for name in TTK_STYLES:
+        if new_mode != "day" and name not in original:
+            continue
         if name not in original:
-            original[name] = {o: str(style.lookup(name, o, ["readonly"]) or "") for o in TTK_OPTIONS}
-        values = ({o: theme.PALETTES["day"][role] for o, role in TTK_OPTIONS.items()} if new_mode == "day"
-                  else original[name])
-        style.configure(name, **values)
-        style.map(name, **{o: [("readonly", v)] for o, v in values.items() if o in ("fieldbackground", "foreground")})
+            original[name] = ({o: str(style.lookup(name, o) or "") for o in TTK_OPTIONS},
+                              {o: style.map(name, o) for o in TTK_MAPPED})
+        plain, mapped = original[name]
+        if new_mode == "day":
+            plain = {o: theme.PALETTES["day"][role] for o, role in TTK_OPTIONS.items()}
+            mapped = {o: [("readonly", plain[o])] for o in TTK_MAPPED}
+        style.configure(name, **{o: v for o, v in plain.items() if v})
+        style.map(name, **mapped)

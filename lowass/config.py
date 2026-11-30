@@ -58,6 +58,14 @@ class Config:
     def save_model(self, model: str) -> None:
         self.save_state(model=model)
 
+    def saved_theme(self) -> str:
+        """'day' or 'night' once the toolbar button was pressed, else 'auto' (follow [ui].theme, then Windows)."""
+        saved = self._state().get("theme")
+        return saved if saved in ("day", "night") else "auto"
+
+    def save_theme(self, mode: str) -> None:
+        self.save_state(theme=mode)
+
     def projects(self) -> dict[str, dict[str, Any]]:
         """[projects.<key>] tables: name, mcphub_url, prompt."""
         return {k: v for k, v in self.section("projects").items() if isinstance(v, dict)}

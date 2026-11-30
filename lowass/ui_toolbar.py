@@ -1,6 +1,6 @@
 # lowass/ui_toolbar.py
 """The two toolbar rows of the floating window.
-Row 1: Close meeting, Screen, auto, model, language.   Row 2: Private, Transcript, Facts, project."""
+Row 1: Close meeting, Screen, auto, model, language.   Row 2: Private, Transcript, Facts, Day/Night, project."""
 from __future__ import annotations
 
 import tkinter as tk
@@ -12,6 +12,7 @@ from typing import Literal
 from .languages import DEFAULT
 from .tooltip import attach
 from .ui_parts import BACKGROUND, TEXT_COLOR
+from .ui_theme import TOOLTIP
 from .ui_widgets import ToggleButton, facts_button, private_button, transcript_button
 
 Font = tuple[str, int]
@@ -23,6 +24,7 @@ class Toolbar:
     private: ToggleButton
     transcript: ToggleButton
     facts: ToggleButton
+    theme: tk.Button
     auto_var: tk.BooleanVar
     model_var: tk.StringVar
     project_var: tk.StringVar
@@ -42,7 +44,7 @@ def build_toolbar(root: tk.Misc, font: Font, *, auto: bool, models: list[str], m
                   on_screen: Callable[[], None], on_auto: Callable[[bool], None], on_model: Callable[[str], None],
                   on_private: Callable[[bool], None], on_transcript: Callable[[bool], None],
                   on_facts: Callable[[bool], None], on_project: Callable[[str], None],
-                  on_language: Callable[[str], None]) -> Toolbar:
+                  on_language: Callable[[str], None], on_theme: Callable[[], None]) -> Toolbar:
     """`on_project` gets the chosen project NAME; `on_language` the chosen code or 'default'. No dropdown is built for an
     empty list (no projects, no languages)."""
     first = tk.Frame(root, bg=BACKGROUND)
@@ -65,7 +67,10 @@ def build_toolbar(root: tk.Misc, font: Font, *, auto: bool, models: list[str], m
     private = private_button(second, font, on_private)
     transcript = transcript_button(second, font, on_transcript)
     facts = facts_button(second, font, on_facts)
+    theme_button = tk.Button(second, text="Day", command=on_theme, font=font)
+    theme_button.pack(side="left", padx=(4, 0))
+    attach(theme_button, TOOLTIP)
     project_var = tk.StringVar(value=projects.get(project, project))
     if projects:
         _combo(second, project_var, list(projects.values()), font, PROJECT_WIDTH, on_project, grow=True)
-    return Toolbar(private, transcript, facts, auto_var, model_var, project_var, lang_var)
+    return Toolbar(private, transcript, facts, theme_button, auto_var, model_var, project_var, lang_var)

@@ -184,6 +184,9 @@ transcript_open = true
 # true = at the start of every NEW meeting (the app starts, or you press Play after Close meeting) a window asks which project
 # is starting (one button per project); closing it without a choice keeps Private on. Only with 2 or more projects.
 ask_project = true
+# Colours of all windows: "auto" = follow the Windows setting (apps light or dark), or "day" / "night". The Day/Night button in the
+# toolbar switches at once and its choice is remembered (it wins over this key at the next start).
+theme = "auto"
 
 # Buttons above the chat box. Each runs its prompt over the WHOLE meeting so far (not only the last minutes).
 # `action = "check"` is the fact-check of the recent conversation (the same as Ctrl+Alt+Space).

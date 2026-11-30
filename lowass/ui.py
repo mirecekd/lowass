@@ -25,6 +25,7 @@ from .ui_place import (
     work_area,
 )
 from .ui_poll import make_handlers
+from .ui_theme import switch_theme, toggle_theme
 from .ui_toolbar import build_toolbar
 from .ui_widgets import LOG_COLORS, ShortcutBar, append_log
 from .verdict import compile_verdicts
@@ -34,7 +35,7 @@ class FloatingWindow:
     def __init__(self, cfg: dict, cb: Callbacks, auto: bool, models: list[str], model: str,
                  projects: dict[str, str] | None = None, project: str = "", *, languages: list[str] | None = None,
                  shortcuts: list[dict] | None = None, translate_on: bool = False, transcript_open: bool = True,
-                 hint_ttl: float = 25.0,
+                 hint_ttl: float = 25.0, theme_mode: str = "night",
                  default_rule: tuple[str, str] = ("de-DE", "cs-CZ")):
         set_app_id()
         self.root = tk.Tk()
@@ -66,8 +67,8 @@ class FloatingWindow:
             languages=list(languages or []), on_clear=self._clear_all, on_screen=self._screen,
             on_auto=on_toggle_auto, on_model=on_model, on_private=on_private, on_transcript=self._transcript_toggled,
             on_facts=self._facts_toggled, on_project=lambda name: on_project(self._key_of(name)),
-            on_language=cb.on_language)
-        self.private, self.transcript_btn, self.facts_btn = tb.private, tb.transcript, tb.facts
+            on_language=cb.on_language, on_theme=lambda: toggle_theme(self))
+        self.private, self.transcript_btn, self.facts_btn, self.theme_button = tb.private, tb.transcript, tb.facts, tb.theme
         self.auto_var, self.model_var, self.project_var = tb.auto_var, tb.model_var, tb.project_var
         self._project_keys = dict(projects or {})
 
@@ -92,6 +93,7 @@ class FloatingWindow:
         if transcript_open:
             self.transcript_btn.set(True)
             self.transcript.open()
+        switch_theme(r, self.theme_button, theme_mode)  # built with the night colours
         r.after(100, self._poll)
 
     def _facts_toggled(self, on: bool) -> None:

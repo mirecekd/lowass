@@ -23,4 +23,5 @@ class Callbacks:
     on_translate: Callable[[bool], None] = _noop
     on_language: Callable[[str], None] = _noop  # the recognition dropdown: 'default' or a language code
     on_rule: Callable[[str, str], None] = _noop  # the transcript window's FROM and TO
+    on_theme: Callable[[str], None] = _noop  # the day/night button: gets "day" or "night" (saved)
     on_copy: Callable[[str], None] | None = None  # None = the window copies to the clipboard itself
