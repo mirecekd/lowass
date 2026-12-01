@@ -54,7 +54,7 @@ class ShortcutBar:
         self._width = 0
         self.frame.bind("<Configure>", self._layout)
         if shortcuts:
-            self.frame.pack(fill="x", padx=6, pady=(0, 4))
+            self.frame.pack(side="left", fill="x", expand=True)
 
     def _layout(self, event: tk.Event) -> None:
         if event.width == self._width:

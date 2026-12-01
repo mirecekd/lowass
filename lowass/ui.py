@@ -11,6 +11,7 @@ from . import __version__
 from .facts_window import FactsWindow
 from .popup import HintCard
 from .popup_logic import Rect
+from .tooltip import attach
 from .transcript_window import TranscriptWindow
 from .ui_callbacks import Callbacks
 from .ui_icon import apply as apply_icon
@@ -81,7 +82,13 @@ class FloatingWindow:
         for tag, color in LOG_COLORS.items():
             self.log.tag_configure(tag, foreground=color)
 
-        ShortcutBar(r, shortcuts or [], font, on_shortcut)
+        bottom = tk.Frame(r, bg=BACKGROUND)
+        bottom.pack(fill="x", padx=6, pady=(0, 4))
+        clear_chat = tk.Button(bottom, text="Clear chat", command=self.clear, font=(cfg["font"], max(6, cfg["font_size"] - 1)),
+                               padx=6, pady=1)
+        clear_chat.pack(side="right", anchor="n", padx=(4, 0))
+        attach(clear_chat, "Wipes the chat window only (e.g. the meeting summary after Close meeting). Nothing else is touched.")
+        ShortcutBar(bottom, shortcuts or [], font, on_shortcut)
         self.entry = tk.Entry(r, bg=ENTRY_BG, fg=ENTRY_FG, insertbackground=ENTRY_FG, font=font, relief="flat")
         self.entry.pack(fill="x", padx=6, pady=(0, 6), ipady=4)
         self.entry.bind("<Return>", self._submit)
