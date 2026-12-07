@@ -6,6 +6,7 @@ import logging
 from typing import Any
 
 from . import deps
+from .app_call import WAITING, call_enabled
 from .project_choice import CANCELLED, ProjectChoice
 
 log = logging.getLogger("lowass.app")
@@ -23,7 +24,9 @@ def make_choice(app: Any) -> ProjectChoice:
 def start_listening(app: Any) -> None:
     from .listener import Listener
 
-    start_on = bool(app.cfg.section("private").get("start_on", False))  # Play asks for the project later
+    start_on_cfg = bool(app.cfg.section("private").get("start_on", False))
+    waiting_for_call = call_enabled(app.cfg)  # Private is the 'waiting for a call' state
+    start_on = start_on_cfg or waiting_for_call  # Play (or the call) asks for the project later
     asking = not start_on and app.choice.wanted()  # a new meeting starts now: the project is asked before anything is heard
     paused = start_on or asking
     if paused:  # BEFORE the listener exists, so not a single sentence is captured; the AWS login waits for Play
@@ -39,6 +42,10 @@ def start_listening(app: Any) -> None:
             if asking:
                 app.choice.request()
                 app.ui.post("status", CANCELLED)
+                return
+            if waiting_for_call and not start_on_cfg:
+                app.ui.post("status", WAITING)
+                app.ui.post("bot", WAITING)
                 return
             app.ui.post("status", "PRIVATE: paused at start, press Private to listen")
             app.ui.post("bot", "Paused (Private is on). Press Private or Ctrl+Alt+P to start listening.")

@@ -102,7 +102,7 @@ The first start creates `.venv` and installs the packages (a few minutes). Then 
 
 What to check:
 
-1. The window is always on top, narrow, with the buttons `Close meeting`, `Screen`, `Private`, `auto` and the model dropdown, a project dropdown below it, and the shortcut buttons (`Fact-check`, `Summary`, ...) above the chat box.
+1. The window is always on top, narrow, with the buttons `Close meeting`, `Screen`, `Private`, `fact-check` (the automatic check on pauses) and the model dropdown, a project dropdown below it, and the shortcut buttons (`Fact-check`, `Summary`, ...) above the chat box.
 2. The status says `project: general` after a few seconds (the connection to mcphub works). If it says `not connected`, read the red text in the window and `lowass.log`.
 3. Type a question into the box, for example `Kolik je 2+2?`, press Enter. An answer appears.
 4. Try a lookup: `Najdi v Jire poslednich 3 ticketu prirazenych mne.`
@@ -126,6 +126,7 @@ run.bat
 | Check what was said now                           | `Fact-check` button or `Ctrl+Alt+Space`                                                                                   |
 | Summary, actions, decisions of the meeting so far | the buttons above the chat box (editable in `lowass.toml`)                                                                |
 | Start paused, then start listening                | `[private].start_on = true` in `lowass.toml`: LOWASS starts with Private on (red, nothing heard, AWS sign-in waits); press `Private` (now the Play button) or `Ctrl+Alt+P` to start listening |
+| Start by itself with a Teams call                 | `[call].enabled = true` (default, Windows): LOWASS starts waiting in Private (red = "waiting for a call"). When a Teams call starts it comes to the front and offers the project list; after your pick it listens. When the call ends it asks whether to close the meeting. Press `Private` to listen without a call. Keys: `app`, `start_sec`, `end_sec`, `poll_sec`. Autostart with Windows: `python scripts/make_shortcut.py --startup` |
 | Ask the assistant by voice                        | say `Tose Samo` / `Samo Seto` / `Samo Tose` + the question                                                                |
 | Freeze everything for a private moment            | `Private` button or `Ctrl+Alt+P` (red = nothing new is heard; what was running finishes)                                  |
 | Foreign speech in Czech                           | `Translate` checkbox at the top of the transcript window (it opens with the app; the `Transcript` button opens it again after the X): its FROM and TO dropdowns say what is translated (default German into Czech, `en-US` to `cs-CZ` for English); off = only transcribed |

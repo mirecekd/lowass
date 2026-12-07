@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from tkinter import messagebox
 from typing import Any
 
 from .project_picker import ProjectPicker
@@ -20,6 +21,18 @@ def make_handlers(win: Any) -> dict[str, Callable[[str], None]]:
         win.root.deiconify()
         win.root.lift()
         win.entry.focus_force()
+
+    def offer_close(_text: str) -> None:  # the call ended: close the meeting? (one question at a time; the flag lives on the window)
+        if getattr(win, "offer_open", False):
+            return
+        win.offer_open = True
+        try:
+            win.root.deiconify()
+            win.root.lift()
+            if messagebox.askyesno("LOWASS", "The call ended. Close the meeting and write the summary?", parent=win.root):
+                win.cb.on_clear()
+        finally:
+            win.offer_open = False
 
     def status(text: str) -> None:
         win.status.configure(text=text[:70])  # configure() returns the options: discarded here
@@ -55,4 +68,5 @@ def make_handlers(win: Any) -> dict[str, Callable[[str], None]]:
         "screen": lambda _t: win._screen(),
         "unhide": lambda _t: win.root.deiconify(),
         "raise": raise_window,
+        "offer_close": offer_close,
     }

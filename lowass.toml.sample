@@ -244,6 +244,17 @@ drain_sec = 10
 # button). The AWS sign-in also waits for that moment. false = it listens from the start.
 start_on = false
 
+[call]
+# Call detection (Windows only): LOWASS watches whether Teams holds the microphone (the Windows microphone consent store).
+# When a call starts, LOWASS starts PAUSED (Private is the "waiting for a call" state), comes to the front when the call
+# begins, offers the project list and starts listening after your pick. When the call ends it offers to close the meeting.
+# false = no detection: LOWASS listens from the start (or paused with [private].start_on).
+enabled = true
+app = "MSTeams_8wekyb3d8bbwe"  # the key of the app in the microphone consent store (the new Teams)
+start_sec = 2.0               # the microphone must be held this long before a call counts as started
+end_sec = 8.0                 # ... and released this long before it counts as ended (a short gap is no end)
+poll_sec = 1.0                # how often the consent store is read
+
 [hint]
 # The assistant offers a suggested answer when the other side asked YOU something (a question, your name, "could you ...")
 # and nobody answered for `wait_sec`. The card appears next to the main window, never takes the keyboard focus and goes

@@ -8,6 +8,7 @@ import threading
 from . import hotkeys
 from .am_service import MemoryLink
 from .app_audio import make_choice, start_listening
+from .app_call import CallAssist
 from .app_speaker import start_speaker_names, stop_speaker_watch
 from .assist import Assist
 from .config import Config
@@ -128,6 +129,7 @@ class App:
         if not self.use_audio:
             self.ui.post("status", "idle (no audio)")
             return
+        CallAssist(self).start()
         start_listening(self)
 
     def run(self) -> None:
