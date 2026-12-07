@@ -7,8 +7,10 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from .summary import MAX_CHARS
+
 SID = re.compile(r"^\d{8}-\d{9}(-\d+)?$")  # what new_session_id() makes: 20261123-110225397
-VIEW_MAX_CHARS = 300_000  # the whole meeting goes to the model (Claude takes far more); only a monster is cut at the front
+VIEW_MAX_CHARS = MAX_CHARS  # the whole meeting goes to the model; only a monster is cut at the front
 
 
 @dataclass(frozen=True)

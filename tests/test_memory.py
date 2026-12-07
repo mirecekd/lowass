@@ -4,7 +4,13 @@ import pytest
 
 from lowass.meeting import Meeting, meeting_text
 from lowass.store import Store
-from lowass.summary import MIN_LINES, build_prompt, summarise, worth_summarising
+from lowass.summary import (
+    MAX_CHARS,
+    MIN_LINES,
+    build_prompt,
+    summarise,
+    worth_summarising,
+)
 
 VOCAB = ["databaze", "migrace", "firewall", "nasazeni", "rozpocet", "database", "deployment", "budget"]
 
@@ -143,8 +149,11 @@ class FakeAgent:
 
 def test_summary_helpers():
     assert not worth_summarising(MIN_LINES - 1) and worth_summarising(MIN_LINES)
-    p = build_prompt("TEMPLATE", "Proj A", "x" * 100_000)
-    assert p.startswith("TEMPLATE") and "PROJECT: Proj A" in p and "earlier part cut" in p and len(p) < 61_000
+    short = build_prompt("TEMPLATE", "Proj A", "x" * 100_000)  # a long meeting (about 1.5 h) goes in whole
+    assert "earlier part cut" not in short and short.endswith("x" * 100_000)
+    p = build_prompt("TEMPLATE", "Proj A", "x" * (MAX_CHARS + 1000) + "THE-END")
+    assert p.startswith("TEMPLATE") and "PROJECT: Proj A" in p and "earlier part cut" in p and p.endswith("THE-END")
+    assert len(p) < MAX_CHARS + 200
     ag = FakeAgent()
     assert summarise(ag, "T", "Proj A", "text") == "shrnuti" and ag.calls[0][1] is False  # never remembered
     assert summarise(ag, "T", "Proj A", "   ") == "" and len(ag.calls) == 1

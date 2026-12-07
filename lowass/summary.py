@@ -5,7 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 MIN_LINES = 3  # fewer transcript lines + chat turns than this: no summary (an accidental Clear)
-MAX_CHARS = 60_000  # keeps the request small; the tail of a very long meeting is the most recent part
+# Czech transcript = about 2 characters per token (measured on the proxy), the models take 1M tokens (a few ~920k) and 64k of
+# that is reserved for the answer: 1.5M characters is ~750k tokens. Only a monster meeting is cut, at the FRONT (the end is newest).
+MAX_CHARS = 1_500_000
 
 
 def build_prompt(template: str, project_name: str, meeting_text: str) -> str:
