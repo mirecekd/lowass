@@ -1,6 +1,6 @@
 # lowass/ui_toolbar.py
 """The two toolbar rows of the floating window.
-Row 1: Close meeting, Screen, auto, model, language.   Row 2: Private, Transcript, Facts, Day/Night, project."""
+Row 1: Close meeting, Screen, fact-check, model, language.   Row 2: Private, Transcript, Facts, Day/Night, project."""
 from __future__ import annotations
 
 import tkinter as tk
@@ -55,8 +55,11 @@ def build_toolbar(root: tk.Misc, font: Font, *, auto: bool, models: list[str], m
                   "The status line says when it is done. Press Private to listen again.")
     tk.Button(first, text="Screen", command=on_screen, font=font).pack(side="left", padx=4)
     auto_var = tk.BooleanVar(value=auto)
-    tk.Checkbutton(first, text="auto", variable=auto_var, command=lambda: on_auto(auto_var.get()), bg=BACKGROUND, fg=TEXT_COLOR,
-                   selectcolor=BACKGROUND, activebackground=BACKGROUND, font=font).pack(side="left")
+    fact_check = tk.Checkbutton(first, text="fact-check", variable=auto_var, command=lambda: on_auto(auto_var.get()),
+                                bg=BACKGROUND, fg=TEXT_COLOR, selectcolor=BACKGROUND, activebackground=BACKGROUND, font=font)
+    fact_check.pack(side="left")
+    attach(fact_check, "Automatic fact-check: when the conversation pauses, LOWASS checks the new part and comments only "
+                       "if something is doubtful or checkable.")
     model_var, lang_var = tk.StringVar(value=model), tk.StringVar(value=DEFAULT)
     if languages:  # packed FIRST on the right: it keeps its width, the model box then takes all the room that is left
         _combo(first, lang_var, [DEFAULT, *languages], font, LANG_WIDTH, on_language, side="right")
