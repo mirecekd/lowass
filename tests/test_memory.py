@@ -2,7 +2,8 @@
 import numpy as np
 import pytest
 
-from lowass.meeting import Meeting, meeting_text
+from lowass.meeting import Meeting
+from lowass.meeting_closed import meeting_text
 from lowass.store import Store
 from lowass.summary import (
     MAX_CHARS,

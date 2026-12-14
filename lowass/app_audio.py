@@ -7,6 +7,7 @@ from typing import Any
 
 from . import deps
 from .app_call import WAITING, call_enabled
+from .call_title import remember_title
 from .project_choice import CANCELLED, ProjectChoice
 
 log = logging.getLogger("lowass.app")
@@ -50,6 +51,7 @@ def start_listening(app: Any) -> None:
             app.ui.post("status", "PRIVATE: paused at start, press Private to listen")
             app.ui.post("bot", "Paused (Private is on). Press Private or Ctrl+Alt+P to start listening.")
             return
+        remember_title(app.meeting)
         app.ui.post("status", "listening")
         app.ui.post("bot", f"Listening. me: {names[0]} | other: {names[1]}")
     except Exception as exc:  # noqa: BLE001 - audio problems must be visible, chat still works

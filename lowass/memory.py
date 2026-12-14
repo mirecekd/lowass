@@ -21,7 +21,7 @@ def data_dir(cfg: Config) -> Path:
 
 
 def open_meeting(cfg: Config, project: str, on_error: Callable[[str], None] | None = None,
-                 sink: Callable[[str, str, str, str, str], None] | None = None) -> Meeting:
+                 sink: Callable[[str, str, str, str, str, str], None] | None = None) -> Meeting:
     m, e = cfg.section("memory"), cfg.section("embeddings")
     embed = None
     if e.get("enabled") and cfg.env("LITELLM_API_KEY"):

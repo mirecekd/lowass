@@ -94,6 +94,28 @@ def test_a_meeting_sends_sentences_turns_facts_and_a_summary_through_the_sink(tm
     assert all(c[1] == "ACME" for c in client.calls if c[0] == "remember")  # the summary and the facts go to the user's project
 
 
+def test_the_title_goes_with_the_summary_and_the_facts_and_into_title_txt(tmp_path):
+    seen = []
+    m = meeting(tmp_path, lambda kind, *a: seen.append((kind, a[-1])))
+    m.transcript_line("Ja", "ahoj")
+    m.save_facts("NUMBERS\n- 1")
+    closed = m.rotate()
+    m.finish(closed, "souhrn", title="Sprint planning")
+    assert [x for x in seen if x[0] in ("summary", "facts")] == [("summary", "Sprint planning"), ("facts", "Sprint planning")]
+    assert (closed.path / "title.txt").read_text(encoding="utf-8") == "Sprint planning\n"
+
+
+def test_facts_get_the_title_captured_during_the_meeting_when_there_is_no_summary(tmp_path):
+    seen = []
+    m = meeting(tmp_path, lambda kind, *a: seen.append((kind, a[-1])))
+    m.title = "Kickoff"
+    m.transcript_line("Ja", "ahoj")
+    m.save_facts("NUMBERS")
+    m.finish(m.rotate("acme"), "")
+    assert [x for x in seen if x[0] in ("summary", "facts")] == [("facts", "Kickoff")]
+    assert m.title == ""  # the next meeting starts without a title
+
+
 def test_facts_go_out_once_at_the_end_not_with_every_update(tmp_path):
     seen = []
     m = meeting(tmp_path, lambda kind, *a: seen.append(kind))

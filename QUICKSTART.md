@@ -187,6 +187,8 @@ LOWASS can keep a copy of every meeting in your agentmemory server and let the a
 
 What goes where: the summary and the facts sheet become durable memories (the facts sheet once, when the meeting ends) in the project named after you (`[agentmemory.projects]`, for example `acme = "ACME"`); the transcript and the chat are observations of a session in `lowass-<name>` (for example `lowass-ACME`). Nothing is sent in Private mode, and the projects `private` and `testing` are never sent.
 
+Every summary and facts memory starts with `LOWASS meeting summary (<id>) <title>` (or `facts`). The title is the name of the Teams meeting, read from the title of the Teams window on Windows when the call starts (and once more when the meeting ends); when there is none, it is the title the model writes on the first line of the summary (`TITLE: ...`, not shown in the window). The title is also saved in `title.txt` in the meeting folder.
+
 1. Copy `~/.agentmemory/secret` from the server into `.env` as `AGENTMEMORY_SECRET=...`.
 2. In `lowass.toml` -> `[agentmemory]`: `enabled = true`, `host = "<the server>"`, `user` if the login name differs. LOWASS opens the SSH tunnel itself (`ssh -L`, OpenSSH client of Windows).
 3. The key: leave `key_file` empty and load the key into the agent once (`ssh-add C:\path\to\key.pem`, the service `ssh-agent` must run), or put the path of the key into `key_file`. LOWASS never reads the key.

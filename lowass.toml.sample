@@ -325,6 +325,7 @@ OPEN - open questions and unresolved points.
 Rules: only what was really said, never guess or add facts; keep the speaker's own wording for numbers, names and dates; when a new statement corrects an older one, replace the older line; drop what is obviously irrelevant small talk. If nothing in the new part is worth adding, return the previous sheet unchanged."""
 screen = """The user took a screenshot of the Teams window (the primary monitor) during the meeting. Read what is on it: meeting title, shared slides, document or code, chat messages, names, ticket keys, numbers, dates. Tell the user in a few short bullets what matters for the conversation. If the screenshot contains a claim, ticket key, date or number that can be checked, check it with the tools and use the verdict tags. If something is unreadable, say so instead of guessing."""
 summary = """The meeting has ended. Write a summary of the MEETING below in the language of the conversation (Czech meeting: Czech; English: English; mixed: the dominant language).
+The answer begins with one line `TITLE: <max 8 words, what the meeting was about, in the meeting language>`, then a blank line, then the numbered sections.
 Use exactly these sections, each a short bullet list, skip a section that has nothing:
 1. Topics - what was discussed.
 2. Decisions - what was agreed.

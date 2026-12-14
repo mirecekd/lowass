@@ -14,7 +14,8 @@ from .agent import NOTHING
 from .config import Config
 from .debug import Stats
 from .freeze import make_gate
-from .meeting import Closed, Meeting, meeting_text
+from .meeting import Meeting
+from .meeting_closed import Closed, meeting_text
 from .screen import grab_primary
 from .session import Session
 from .summary import build_prompt

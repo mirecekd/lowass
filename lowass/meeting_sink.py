@@ -15,20 +15,20 @@ KIND = {"sentence": memlink.SENTENCE, "turn": memlink.TURN, "facts": memlink.FAC
 
 
 class Sink:
-    """`Meeting._emit` calls this with (kind, project, session, text, speaker). It numbers the sentences of each meeting (so two
+    """`Meeting._emit` calls this with (kind, project, session, text, speaker, title). It numbers the sentences of each meeting (so two
     identical sentences are two different observations) and hands an Event to `add`, which must never block or raise."""
 
     def __init__(self, add: Callable[[Event], bool]):
         self._add, self._lock, self._seq = add, threading.Lock(), {}
 
-    def __call__(self, kind: str, project: str, session: str, text: str, speaker: str = "") -> None:
+    def __call__(self, kind: str, project: str, session: str, text: str, speaker: str = "", title: str = "") -> None:
         mapped = KIND.get(kind)
         if mapped is None:
             return
         with self._lock:
             self._seq[session] = n = self._seq.get(session, 0) + 1
         try:
-            self._add(Event(mapped, project, session, text, speaker=speaker, seq=n))
+            self._add(Event(mapped, project, session, text, speaker=speaker, seq=n, title=title))
         except Exception:
             log.warning("could not hand an event to agentmemory", exc_info=True)
 

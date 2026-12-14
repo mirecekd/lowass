@@ -24,3 +24,16 @@ def summarise(agent: Any, template: str, project_name: str, meeting_text: str) -
     if not meeting_text.strip():
         return ""
     return agent.run(build_prompt(template, project_name, meeting_text), "", remember=False).strip()
+
+
+TITLE_MAX = 80
+
+
+def split_title(summary: str) -> tuple[str, str]:
+    """(title, body) of a summary that begins with a `TITLE: ...` line (the prompt asks for it). No such line: ('', summary)."""
+    text = summary.strip()
+    first, _, rest = text.partition("\n")
+    head, sep, value = first.strip().partition(":")
+    if not sep or head.strip().upper() != "TITLE":
+        return "", text
+    return " ".join(value.split())[:TITLE_MAX].strip(), rest.strip()

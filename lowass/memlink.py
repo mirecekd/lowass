@@ -30,6 +30,7 @@ class Event:
     ts: float = field(default_factory=time.time)
     speaker: str = ""  # SENTENCE: the speaker label; TURN: 'you' or 'assistant' or 'auto'
     seq: int = 0  # position inside the meeting; makes two identical sentences two different observations
+    title: str = ""  # SUMMARY and FACTS: the human title of the meeting (Teams title or the model's), part of the memory head
 
 
 def iso(ts: float) -> str:
@@ -70,9 +71,10 @@ def observe_payload(e: Event, names: dict[str, str] | None = None, cwd: str = "/
 
 
 def remember_payload(e: Event, names: dict[str, str] | None = None, meeting_title: str = "") -> dict:
-    """POST /agentmemory/remember for a SUMMARY or the FACTS of a meeting."""
+    """POST /agentmemory/remember for a SUMMARY or the FACTS of a meeting. The title of the event wins over `meeting_title`."""
     label = "summary" if e.kind == SUMMARY else "facts"
-    head = f"LOWASS meeting {label} ({e.session})" + (f" {meeting_title}" if meeting_title else "")
+    title = e.title or meeting_title
+    head = f"LOWASS meeting {label} ({e.session})" + (f" {title}" if title else "")
     return {"content": f"{head}\n{e.text}", "project": memory_project(e.project, names),
             "concepts": ["lowass", f"lowass-{label}", f"lowass-meeting-{e.session}"]}
 

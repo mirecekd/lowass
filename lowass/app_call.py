@@ -8,6 +8,7 @@ import sys
 import threading
 from typing import Any
 
+from .call_title import remember_title
 from .call_watch import CallWatch
 
 log = logging.getLogger("lowass.call")
@@ -41,6 +42,7 @@ class CallAssist:
         if not app.flow.private.is_set() or app.meeting.lines != 0:
             return
         log.info("call detected")
+        remember_title(app.meeting)
         app.ui.post("raise", "")
         app.ui.post("status", "call detected")
         if app.choice.ask_if_wanted():  # the picker is shown; its choice leaves Private (closing it keeps Private on)

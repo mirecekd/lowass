@@ -11,41 +11,23 @@ import logging
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
 from pathlib import Path
 
+from .meeting_closed import Closed
 from .session_id import new_session_id
 from .store import Store
 
 log = logging.getLogger("lowass.meeting")
 
 
-@dataclass
-class Closed:
-    sid: str
-    project: str
-    path: Path
-    lines: int  # transcript lines + agent turns: an (almost) empty meeting gets no summary
-    pending: str  # transcript lines not stored in the vector store yet
-
-
-def meeting_text(path: Path) -> str:
-    """Transcript + agent chat of a meeting, read from the local files (works even if embedding never worked)."""
-    parts = []
-    for name, title in (("transcript.md", "TRANSCRIPT"), ("chat.md", "ASSISTANT CHAT")):
-        f = path / name
-        if f.exists():
-            parts.append(f"{title}:\n{f.read_text(encoding='utf-8')}")
-    return "\n".join(parts)
-
-
 class Meeting:
     def __init__(self, data_dir: Path, store: Store, project: str, chunk_words: int = 180, chunk_seconds: float = 90.0,
                  on_error: Callable[[str], None] | None = None, background: bool = True,
-                 sink: Callable[[str, str, str, str, str], None] | None = None):
+                 sink: Callable[[str, str, str, str, str, str], None] | None = None):
         self.dir, self.store = data_dir, store
-        # sink(kind, project, session, text, speaker): a copy of what is stored (agentmemory)
+        # sink(kind, project, session, text, speaker, title): a copy of what is stored (agentmemory)
         self.sink = sink
+        self.title = ""  # the Teams title of the running meeting; set once (call_title.remember_title), '' = unknown
         self.chunk_words, self.chunk_seconds = chunk_words, chunk_seconds
         self.on_error, self.background = on_error, background
         self._lock = threading.Lock()
@@ -62,6 +44,7 @@ class Meeting:
             self.project, self.sid = project, new_session_id()
             self.path = self.dir / project / self.sid
             self._pending, self._pending_since, self.lines = [], 0.0, 0
+            self.title = ""
             self._created = False  # folder + session record appear with the first write: no empty meetings
             sid = self.sid
         log.info("meeting %s started", sid)
@@ -85,13 +68,13 @@ class Meeting:
             self.on_error(f"Memory: embedding failed, the text is saved and will be embedded later ({err[:120]})")
         self._last_error = err
 
-    def _emit(self, kind: str, text: str, speaker: str = "", closed: Closed | None = None) -> None:
+    def _emit(self, kind: str, text: str, speaker: str = "", closed: Closed | None = None, title: str = "") -> None:
         """A copy for `sink` (agentmemory). Never raises: the local files are the truth."""
         if self.sink is None or not text.strip():
             return
         project, sid = (closed.project, closed.sid) if closed is not None else (self.project, self.sid)
         try:
-            self.sink(kind, project, sid, text, speaker)
+            self.sink(kind, project, sid, text, speaker, title)
         except Exception:
             log.warning("the memory sink failed", exc_info=True)
 
@@ -151,16 +134,20 @@ class Meeting:
     def rotate(self, project: str | None = None) -> Closed:
         """Closes the current meeting and (when project is given) starts the next one at once. No network here."""
         with self._lock:
-            closed = Closed(self.sid, self.project, self.path, self.lines, "\n".join(self._pending))
+            closed = Closed(self.sid, self.project, self.path, self.lines, "\n".join(self._pending), self.title)
             self._pending = []
         if project is not None:
             self.begin(project)
         return closed
 
-    def finish(self, closed: Closed, summary: str = "") -> None:
-        """The slow part: store the leftover transcript and the summary, close the session record."""
+    def finish(self, closed: Closed, summary: str = "", title: str = "") -> None:
+        """The slow part: store the leftover transcript and the summary, close the session record. `title` (default: the one
+        captured while the meeting ran) heads the summary and facts memories and is written to title.txt."""
         if closed.lines == 0 and not closed.pending:
             return  # nothing was written: no folder, no record
+        title = title or closed.title
+        if title:
+            (closed.path / "title.txt").write_text(title + "\n", encoding="utf-8")
         if closed.pending:
             self.store.add(closed.sid, closed.project, "transcript", closed.pending, str(closed.path / "transcript.md"))
         if summary:
@@ -168,7 +155,7 @@ class Meeting:
             self.store.add(closed.sid, closed.project, "summary", summary, str(closed.path / "summary.md"))
         self.store.end_session(closed.sid, summary)
         self._after_add()
-        self._emit("summary", summary, closed=closed)
+        self._emit("summary", summary, closed=closed, title=title)
         facts = closed.path / "facts.md"
         if facts.exists():  # the FINAL sheet of the meeting, once
-            self._emit("facts", facts.read_text(encoding="utf-8").strip(), closed=closed)
+            self._emit("facts", facts.read_text(encoding="utf-8").strip(), closed=closed, title=title)

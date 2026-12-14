@@ -66,6 +66,13 @@ def test_a_summary_becomes_a_durable_memory_with_concepts_and_the_meeting_id():
     assert memlink.is_memory(ev(SUMMARY)) and memlink.is_memory(ev(FACTS)) and not memlink.is_memory(ev(TURN))
 
 
+def test_the_title_of_the_event_heads_both_memories_and_wins_over_the_argument():
+    for kind, label in ((SUMMARY, "summary"), (FACTS, "facts")):
+        p = remember_payload(ev(kind, text="T", title="Sprint planning"), NAMES, "Other")
+        assert p["content"] == f"LOWASS meeting {label} (20261123-070000000) Sprint planning\nT"
+    assert remember_payload(ev(SUMMARY, text="T"), NAMES)["content"].startswith("LOWASS meeting summary (20261123-070000000)\n")
+
+
 def test_the_timestamp_is_utc_and_in_the_format_the_server_accepts():
     assert iso(0) == "1970-01-01T00:00:00Z" and len(iso(1_795_000_000.0)) == 20
 

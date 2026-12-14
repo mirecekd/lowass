@@ -11,6 +11,7 @@ from .app_audio import make_choice, start_listening
 from .app_call import CallAssist
 from .app_speaker import start_speaker_names, stop_speaker_watch
 from .assist import Assist
+from .call_title import remember_title
 from .config import Config
 from .controls import Controls
 from .debug import Stats, install_excepthook
@@ -60,6 +61,8 @@ class App:
     def _private_changed(self, on: bool) -> None:
         """Told by Controls: agentmemory stops/starts sending; leaving Private (Play) signs in to AWS when that is still needed."""
         self.link.set_private(on)
+        if not on:
+            remember_title(self.meeting)  # listening starts without a call: the Teams window may still name the meeting
         if not on and self.cfg.section("stt").get("provider") == "transcribe":
             self.login.begin()
 

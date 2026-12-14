@@ -27,7 +27,7 @@ def make_app(private: bool, lines: int, picker: bool, call: dict | None = None):
     privates: list[tuple] = []
     return SimpleNamespace(
         cfg=FakeCfg(call if call is not None else {}), stop=threading.Event(), flow=flow,
-        meeting=SimpleNamespace(lines=lines), choice=SimpleNamespace(ask_if_wanted=lambda: picker),
+        meeting=SimpleNamespace(lines=lines, title=""), choice=SimpleNamespace(ask_if_wanted=lambda: picker),
         controls=SimpleNamespace(set_private=lambda *a, **k: privates.append((a, k))),
         ui=SimpleNamespace(post=lambda kind, text="": posts.append((kind, text))), posts=posts, privates=privates)
 
